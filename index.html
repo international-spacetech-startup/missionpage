@@ -4,7 +4,7 @@
     
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TAcc+ Program Portal</title>
+    <title>International SpaceTech Startup Supporting Program</title>
     <style>
 :root{
   --navy:#0a1a44; --navy-2:#122a66; --space:#040a20; --accent:#1f6bff; --accent-2:#1553cc;
@@ -50,7 +50,7 @@ a.btn{text-decoration:none}
 .field label{font-weight:600;font-size:13px}
 .field .hint{font-size:12px;color:var(--muted)}
 .req{color:var(--danger);margin-left:2px}
-input[type=text],input[type=email],input[type=url],input[type=password],input[type=search],select,textarea{
+input[type=text],input[type=email],input[type=url],input[type=password],input[type=search],input[type=tel],input[type=number],input:not([type]),select,textarea{
   font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);width:100%;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,237,.15)}
 input[disabled],select[disabled]{background:#f4f6fa;color:var(--muted)}
@@ -386,9 +386,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 @media (max-width:900px){
   .login-wrap{grid-template-columns:1fr}
   .hero-title{font-size:20px}
-  .layout{grid-template-columns:1fr}
-  .sidenav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
-  .nav-item{width:auto;white-space:nowrap;margin:0 2px}
+  .layout{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .sidenav{display:flex;align-items:center;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;position:sticky;top:0;z-index:5}
+  .nav-item{width:auto;flex:0 0 auto;white-space:nowrap;margin:0 2px}
+  .nav-item.active{box-shadow:inset 0 -3px 0 var(--gold)}
   main{padding:16px}
   .brand-sub,.user-chip{display:none}
   .grid-2{grid-template-columns:1fr}
@@ -421,6 +422,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 .row-inline{display:flex;gap:8px;align-items:center}.row-inline input{flex:1;min-width:0}
 .wa-text{width:100%;font:inherit;font-size:13px;line-height:1.5;padding:10px;border:1px solid var(--line,#dde2ea);border-radius:8px;resize:vertical;box-sizing:border-box}
 .wa-h{margin:14px 0 6px;font-size:14px}.wa-edit-row td{background:#f7faf8}.wa-num{min-width:220px}
+.set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;max-width:980px}
 </style>
 
   </head>
@@ -700,14 +702,13 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     { id: 'submissions', ico: '&#9776;', roles: ['PIC'] },
     { id: 'schedule', ico: '&#128197;', roles: ['PIC', 'STARTUP'] },
     { id: 'meetings', ico: '&#128221;', roles: ['PIC', 'STARTUP'] },
-    { id: 'templates', ico: '&#9993;', roles: ['PIC'] },
     { id: 'matching', ico: '&#9783;', roles: ['PIC'] },
-    { id: 'site', ico: '&#9881;', roles: ['PIC'] },
+    { id: 'templates', ico: '&#9993;', roles: ['PIC'] },
     { id: 'review', ico: '&#9998;', roles: ['REVIEWER'] },
     { id: 'myapp', ico: '&#9733;', roles: ['STARTUP'] },
     { id: 'submit', ico: '&#9776;', roles: ['STARTUP'] },
     { id: 'team', ico: '&#9787;', roles: ['STARTUP'] },
-    { id: 'password', ico: '&#9919;', roles: ['PIC', 'REVIEWER', 'STARTUP'] }
+    { id: 'settings', ico: '&#9881;', roles: ['PIC', 'REVIEWER', 'STARTUP'] }
   ];
 
   function topbarHtml() {
@@ -727,6 +728,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 
   function renderShell() {
     var items = NAV.filter(function (n) { return n.roles.indexOf(S.me.Role) >= 0; });
+    if (S.view === 'site' || S.view === 'password') { S.setTab = S.view === 'site' ? 'site' : 'personal'; S.view = 'settings'; }
     if (!items.some(function (n) { return n.id === S.view; })) S.view = 'home';
     var nav = items.map(function (n) {
       return '<button class="nav-item' + (S.view === n.id ? ' active' : '') + '" data-act="nav" data-view="' + n.id + '">' +
@@ -753,10 +755,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     if (S.view === 'meetings') return viewMeetings(main);
     if (S.view === 'templates') return viewTemplates(main);
     if (S.view === 'matching') return viewMatching(main);
-    if (S.view === 'site') return viewSite(main);
+    if (S.view === 'site' || S.view === 'password') { S.setTab = S.view === 'site' ? 'site' : 'personal'; S.view = 'settings'; }
+    if (S.view === 'settings') return viewSettings(main);
     if (S.view === 'review') return S.rvOpen ? viewReviewForm(main) : viewReviewList(main);
     if (S.view === 'team') return viewTeam(main);
-    if (S.view === 'password') return viewPassword(main);
     return viewHome(main);
   }
 
@@ -884,9 +886,46 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     '</form>';
   }
 
-  function viewPassword(main) {
-    main.innerHTML = '<div class="page-head"><h1>' + esc(t('pwd.title')) + '</h1></div>' +
-      '<div class="card" style="max-width:460px">' + pwdFormHtml() + '</div>';
+  /* ---------- 設定：個人設定（所有角色）與網站設定（PIC） ---------- */
+  function viewSettings(main) {
+    var isPic = S.me.Role === 'PIC';
+    var tab = isPic && S.setTab === 'site' ? 'site' : 'personal';
+    main.innerHTML = '<div class="page-head"><h1>' + esc(t('nav.settings')) + '</h1></div>' +
+      (isPic ? '<div class="tabs">' + ['personal', 'site'].map(function (k) {
+        return '<button class="tab' + (tab === k ? ' active' : '') + '" data-act="set-tab" data-tab="' + k + '">' + esc(t('set.tab.' + k)) + '</button>';
+      }).join('') + '</div>' : '') +
+      '<div id="set-body"></div>';
+    if (tab === 'site') return viewSite($('#set-body'));
+    var me = S.me;
+    $('#set-body').innerHTML = '<div class="set-grid">' +
+      '<div class="card"><h3 class="card-title">' + esc(t('set.profile')) + '</h3>' +
+        '<form data-form="profile" autocomplete="off">' +
+          '<div class="kv"><span class="muted">' + esc(t('set.username')) + '</span><strong>' + esc(me.Username || '') + '</strong></div>' +
+          (me.Email ? '<div class="kv"><span class="muted">Email</span><strong>' + esc(me.Email) + '</strong></div>' : '') +
+          '<div class="field" style="margin-top:12px"><label>' + esc(t('acc.name_zh')) + '</label><input type="text" name="DisplayNameZh" value="' + esc(me.DisplayNameZh || '') + '"></div>' +
+          '<div class="field"><label>' + esc(t('acc.name_en')) + '</label><input type="text" name="DisplayNameEn" value="' + esc(me.DisplayNameEn || '') + '"></div>' +
+          '<div class="field"><label>' + esc(t('set.lang')) + '</label><select name="DefaultLang">' +
+            ['zh', 'en'].map(function (l) { return '<option value="' + l + '"' + ((me.DefaultLang || 'zh') === l ? ' selected' : '') + '>' + (l === 'zh' ? '中文' : 'English') + '</option>'; }).join('') +
+          '</select></div>' +
+          '<div class="form-msg" id="profile-msg"></div>' +
+          '<button class="btn" type="submit">' + esc(t('common.save')) + '</button>' +
+        '</form></div>' +
+      '<div class="card"><h3 class="card-title">' + esc(t('pwd.title')) + '</h3>' + pwdFormHtml() + '</div>' +
+    '</div>';
+  }
+
+  function submitProfile(form) {
+    var d = formData(form), btn = form.querySelector('button[type=submit]'), msg = $('#profile-msg');
+    msg.className = 'form-msg err'; msg.textContent = '';
+    if (!String(d.DisplayNameZh || '').trim() && !String(d.DisplayNameEn || '').trim()) { msg.textContent = t('set.name_required'); return; }
+    setBusy(btn, true);
+    api('me.update', d).then(function (me) {
+      var langChanged = me.DefaultLang && me.DefaultLang !== S.lang;
+      S.me = me; setBusy(btn, false);
+      toast(t('acc.saved'), 'ok');
+      if (langChanged) { applyLang(me.DefaultLang); LS.set('tacc_lang', S.lang); }
+      renderShell();
+    }).catch(function (e) { setBusy(btn, false); msg.textContent = errMsg(e); });
   }
 
   function submitPwd(form) {
@@ -1438,7 +1477,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
   var SITE_KEYS = [['app.title', 'site.title'], ['app.subtitle', 'site.subtitle'], ['login.hero', 'site.hero_text']];
 
   function viewSite(main) {
-    main.innerHTML = '<div class="page-head"><h1>' + esc(t('nav.site')) + '</h1></div><div id="site-body"><div class="empty"><div class="spinner" style="margin:0 auto"></div></div></div>' +
+    main.innerHTML = '<div id="site-body"><div class="empty"><div class="spinner" style="margin:0 auto"></div></div></div>' +
       '<div id="mail-body" style="margin-top:16px"></div>';
     api('site.get').then(function (d) { S.siteEdit = { d: d, hero: null, remove: false }; drawSite(); })
       .catch(function (e) { $('#site-body').innerHTML = '<div class="card">' + esc(errMsg(e)) + '</div>'; });
@@ -2496,7 +2535,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
         return '<div class="card"><div class="page-head" style="margin-bottom:6px"><div><h3 style="margin:0">' + esc(itemName(it)) +
             (it.Required ? ' <span class="badge danger">' + esc(t('sub.required')) + '</span>' : '') + '</h3>' +
             '<div class="small muted">' + esc(t('stage.' + it.Stage)) + (it.DueAt ? ' · ' + esc(t('sub.due')) + '：' + esc(it.DueAt) + ' ' + esc(t('sub.tw_time')) + (local ? '｜' + esc(t('sub.your_time')) + '：' + esc(local) : '') : '') + '</div></div>' +
-            subBadge(x.status) + '</div>' +
+            '<div class="actions">' + ((x.status === 'MISSING' || x.status === 'OVERDUE' || x.status === 'RETURNED') && it.DueAt ? timeLeftBadge(String(it.DueAt).replace('T', ' ').slice(0, 16)) : '') +
+            subBadge(x.status) + '</div></div>' +
           (itemDesc(it) ? '<p class="info-v" style="margin:6px 0">' + esc(itemDesc(it)) + '</p>' : '') +
           ((it.RefFiles || []).length ? '<div class="ref-list"><span class="small muted">' + esc(t('sub.ref_dl')) + '：</span>' + it.RefFiles.map(function (f) {
             return '<button type="button" class="ref-chip link" data-act="ref-dl" data-item="' + esc(it.ItemID) + '" data-id="' + esc(f.id) + '">&#8681; ' + esc(f.name) + '</button>'; }).join('') + '</div>' : '') +
@@ -4137,6 +4177,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
       });
     },
     'sub-cell': function (el) { openSubCell(el.dataset.sid, el.dataset.item); },
+    'set-tab': function (el) { S.setTab = el.dataset.tab; renderView(); },
     'wa-open': function () { S.wa = { msg: {} }; openWaModal(); },
     'wa-toggle': function (el) { S.wa.open = S.wa.open === el.dataset.sid ? '' : el.dataset.sid; openWaModal(); },
     'wa-copy': function (el) { copyText(waCurrent(el.dataset.sid)); },
@@ -4298,6 +4339,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
   var FORMS = {
     'login': submitLogin,
     'pwd': submitPwd,
+    'profile': submitProfile,
     'acc': function () { var b = document.querySelector('[data-act="acc-save"]'); if (b) saveAccount(b); },
     'team': function () { var b = document.querySelector('[data-act="team-save"]'); if (b) saveTeam(b); },
     'reg': submitRegister,
