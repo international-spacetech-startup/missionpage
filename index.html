@@ -450,6 +450,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 .note-cell{max-width:280px;white-space:pre-wrap;word-break:break-word}
 .sub-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.sub-sum .sep{width:10px}
 .set-sub{margin:10px 0 4px;padding:10px 12px;background:#f7f9fc;border-radius:8px}.set-sub .check{display:flex;margin:4px 0}
+.fb-item{padding:10px 0;border-top:1px solid var(--line)}.fb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.fb-text{white-space:pre-wrap;word-break:break-word;font-size:14px}
+.fb-reply{margin-top:6px;padding:8px 10px;background:#f0f6ff;border-radius:6px;font-size:13px;white-space:pre-wrap}
+.fb-admin{max-width:900px}.fb-reply-form{margin-top:10px}.fb-reply-form textarea{width:100%;box-sizing:border-box}
 </style>
 
   </head>
@@ -885,6 +889,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     var n = ((S.notif && S.notif.items) || []).filter(function (x) { return x.id === id; })[0];
     var p = $('#notif-panel'); if (p) p.hidden = true;
     if (n && !n.read) api('notif.read', { ids: [id] }).then(function (d) { notifApply(d, true); }).catch(function () {});
+    if (n && n.kind === 'FEEDBACK') S.setTab = 'feedback';
+    if (n && n.kind === 'FEEDBACK_REPLY') S.setTab = 'personal';
     if (n && n.view) { S.view = n.view; S.stuDetail = null; S.rvOpen = null; renderShell(); }
   }
   function notifRequestPerm(after) {
@@ -1004,6 +1010,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
       var items = g.items.map(function (x) {
         var title = S.lang === 'en' ? (x.titleEn || x.title) : x.title;
         var attrs = ' data-act="home-go" data-view="' + esc(g.view) + '"' + (x.ev ? ' data-ev="' + esc(x.ev) + '"' : '') + (x.sid ? ' data-sid="' + esc(x.sid) + '"' : '') +
+          (x.item ? ' data-item="' + esc(x.item) + '"' : '') + (x.year ? ' data-year="' + esc(x.year) + '"' : '') + (x.date ? ' data-date="' + esc(String(x.date).slice(0, 10)) + '"' : '') +
           ' data-key="' + esc(g.key) + '"';
         return '<li><button class="task-item"' + attrs + '><span class="task-date">' + esc((x.date || '').slice(5) + (x.time ? ' ' + x.time : '')) + '</span>' +
           '<span class="task-title">' + esc(title) + (x.sub ? '<span class="muted">・' + esc(x.sub) + '</span>' : '') + '</span>' +
@@ -1013,21 +1020,32 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
           (x.evst ? evStatus(x.evst) : '') +
           (x.n ? '<span class="badge warn">' + esc(t('home.missing_n', { n: x.n })) + '</span>' : '') + '</button></li>';
       }).join('');
-      var more = g.count > g.items.length ? '<button class="link-btn small" data-act="home-go" data-view="' + esc(g.view) + '" data-key="' + esc(g.key) + '">' + esc(t('home.more', { n: g.count - g.items.length })) + '</button>' : '';
+      var y0 = (g.items[0] && g.items[0].year) || '';
+      var more = g.count > g.items.length ? '<button class="link-btn small" data-act="home-go" data-view="' + esc(g.view) + '" data-key="' + esc(g.key) + '"' + (y0 ? ' data-year="' + esc(y0) + '"' : '') + '>' + esc(t('home.more', { n: g.count - g.items.length })) + '</button>' : '';
       return '<div class="card task-card"><div class="task-head"><h3>' + esc(t('home.task.' + g.key)) + '</h3><span class="badge ' + (g.key === 'upcoming' ? 'blue' : 'warn') + '">' + g.count + '</span></div>' +
         '<ul class="task-list">' + items + '</ul>' + more + '</div>';
     }).join('') + '</div>';
   }
 
+  /** 從任務頁前往對應畫面：切換到該項目所屬的年度與月份，並開啟對應的視窗 */
   function homeGo(el) {
-    var v = el.dataset.view, ev = el.dataset.ev, sid = el.dataset.sid, key = el.dataset.key;
+    var v = el.dataset.view, ev = el.dataset.ev, sid = el.dataset.sid, key = el.dataset.key, year = el.dataset.year || '', item = el.dataset.item, date = el.dataset.date || '';
     S.view = v; S.stuDetail = null; S.rvOpen = null;
     if (v === 'startups' && sid) { S.stuDetail = sid; S.stuTab = 'info'; }
-    if (v === 'startups' && !sid && key === 'review') { S.stuFilter.result = 'UNDER_REVIEW'; S.stuFilter.year = null; }
+    if (v === 'startups' && !sid && key === 'review') { S.stuFilter.result = 'UNDER_REVIEW'; S.stuFilter.year = year || null; }
+    if (v === 'submissions') {
+      if (year) S.sub.year = year;
+      S.sub.tab = 'overview'; S.sub.data = null;
+      if (key === 'subs' || key === 'dues') S.sub.missingOnly = false;
+    }
+    if (v === 'meetings') { if (year) S.mtg.year = year; S.mtg.stu = ''; if (date && date > ymd(todayTW())) S.mtg.past = false; }
+    if (v === 'schedule' && /^\d{4}-\d{2}/.test(date)) S.ev.month = date.slice(0, 7);
     renderShell();
     if (ev && v === 'meetings' && sid) openMeeting(ev, sid);
     else if (ev && v === 'schedule') openEvent(ev);
     else if (v === 'schedule' && key === 'comments') openPendingComments();
+    else if (v === 'submissions' && sid && item) openSubCell(sid, item);
+    else if (v === 'submissions' && item) openSubItem(item);
   }
 
   /* ---------- 修改密碼 ---------- */
@@ -1044,14 +1062,16 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 
   /* ---------- 設定：個人設定（所有角色）與網站設定（PIC） ---------- */
   function viewSettings(main) {
-    var isPic = S.me.Role === 'PIC';
-    var tab = isPic && S.setTab === 'site' ? 'site' : 'personal';
+    var isPic = S.me.Role === 'PIC', isAdmin = !!S.me.IsAdmin;
+    var tabs = ['personal'].concat(isPic ? ['site'] : []).concat(isAdmin ? ['feedback'] : []);
+    var tab = tabs.indexOf(S.setTab) >= 0 ? S.setTab : 'personal';
     main.innerHTML = '<div class="page-head"><h1>' + esc(t('nav.settings')) + '</h1></div>' +
-      (isPic ? '<div class="tabs">' + ['personal', 'site'].map(function (k) {
+      (tabs.length > 1 ? '<div class="tabs">' + tabs.map(function (k) {
         return '<button class="tab' + (tab === k ? ' active' : '') + '" data-act="set-tab" data-tab="' + k + '">' + esc(t('set.tab.' + k)) + '</button>';
       }).join('') + '</div>' : '') +
       '<div id="set-body"></div>';
     if (tab === 'site') return viewSite($('#set-body'));
+    if (tab === 'feedback') return viewFeedbackAdmin($('#set-body'));
     var me = S.me;
     $('#set-body').innerHTML = '<div class="set-grid">' +
       '<div class="card"><h3 class="card-title">' + esc(t('set.profile')) + '</h3>' +
@@ -1079,7 +1099,70 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
         '<label class="check" style="margin-top:10px"><input type="checkbox" data-me-flag="NotifyEmail"' + (me.NotifyEmail ? ' checked' : '') + '>' + esc(t('notif.email_digest')) + '</label>' +
         '<p class="hint">' + esc(t('notif.email_hint')) + '</p>' +
       '</div>' +
+      '<div class="card"><h3 class="card-title">' + esc(t('fb.title')) + '</h3>' +
+        '<p class="hint" style="margin-top:0">' + esc(t('fb.desc')) + '</p>' +
+        '<form data-form="feedback">' +
+          '<div class="field"><label>' + esc(t('fb.cat')) + '</label><select name="Category">' + ['BUG', 'IDEA', 'CONTENT', 'OTHER'].map(function (c) {
+            return '<option value="' + c + '">' + esc(t('fb.cat.' + c)) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field"><label>' + esc(t('fb.content')) + '</label><textarea name="Content" rows="5" maxlength="3000" placeholder="' + esc(t('fb.ph')) + '"></textarea></div>' +
+          '<div class="form-msg err" id="fb-msg"></div>' +
+          '<button class="btn" type="submit">' + esc(t('fb.submit')) + '</button>' +
+        '</form><div id="fb-mine"></div></div>' +
     '</div>';
+    loadMyFeedback();
+  }
+
+  /* ---------- 意見回饋 ---------- */
+  var FB_CAT_BADGE = { BUG: 'danger', IDEA: 'blue', CONTENT: 'warn', OTHER: '' };
+  function loadMyFeedback() {
+    api('fb.mine', {}).then(function (d) {
+      var box = $('#fb-mine'); if (!box || !d.items.length) return;
+      box.innerHTML = '<div class="fb-mine"><div class="small muted" style="margin:14px 0 6px">' + esc(t('fb.mine')) + '</div>' + d.items.map(function (x) {
+        return '<div class="fb-item"><div class="fb-meta"><span class="badge ' + (FB_CAT_BADGE[x.cat] || '') + '">' + esc(t('fb.cat.' + x.cat)) + '</span>' +
+          '<span class="small muted">' + esc(x.at) + '</span><span class="badge ' + (x.status === 'DONE' ? 'ok' : '') + '">' + esc(t('fb.st.' + x.status)) + '</span></div>' +
+          '<div class="fb-text">' + esc(x.content) + '</div>' +
+          (x.reply ? '<div class="fb-reply"><strong>' + esc(t('fb.reply_from')) + '</strong>' + esc(x.reply) + '</div>' : '') + '</div>';
+      }).join('') + '</div>';
+    }).catch(function () { /* 略過 */ });
+  }
+  function submitFeedback(form) {
+    var d = formData(form), btn = form.querySelector('button[type=submit]'), msg = $('#fb-msg');
+    msg.textContent = '';
+    if (!String(d.Content || '').trim()) { msg.textContent = t('fb.need_content'); return; }
+    setBusy(btn, true);
+    api('fb.submit', { Category: d.Category, Content: d.Content, Page: S.prevView || '' }).then(function () {
+      setBusy(btn, false); form.reset(); toast(t('fb.thanks'), 'ok'); loadMyFeedback();
+    }).catch(function (e) { setBusy(btn, false); msg.textContent = errMsg(e); });
+  }
+  function viewFeedbackAdmin(box) {
+    box.innerHTML = '<div class="empty"><div class="spinner" style="margin:0 auto"></div></div>';
+    api('fb.list', {}).then(function (d) { S.fb = d; drawFeedbackAdmin(); }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(errMsg(e)) + '</div>'; });
+  }
+  function drawFeedbackAdmin() {
+    var box = $('#set-body'), d = S.fb; if (!box || !d) return;
+    var f = S.fbFilter || 'OPEN';
+    var list = d.items.filter(function (x) { return f === 'ALL' || x.status === f; });
+    box.innerHTML = '<div class="toolbar"><select id="fb-filter">' + ['OPEN', 'DONE', 'ALL'].map(function (k) {
+        return '<option value="' + k + '"' + (f === k ? ' selected' : '') + '>' + esc(t('fb.filter.' + k)) + '</option>'; }).join('') + '</select>' +
+        '<span class="muted small">' + esc(t('fb.open_n', { n: d.open })) + '</span></div>' +
+      (list.length ? list.map(function (x) {
+        return '<div class="card fb-admin"><div class="fb-meta"><span class="badge ' + (FB_CAT_BADGE[x.cat] || '') + '">' + esc(t('fb.cat.' + x.cat)) + '</span>' +
+            '<strong>' + esc(x.name) + '</strong><span class="small muted">' + esc(t('role.' + x.role)) + (x.unit ? '・' + esc(x.unit) : '') + '・' + esc(x.at) + (x.page ? '・' + esc(t('nav.' + x.page)) : '') + '</span>' +
+            '<span class="badge ' + (x.status === 'DONE' ? 'ok' : 'warn') + '">' + esc(t('fb.st.' + x.status)) + '</span></div>' +
+          '<div class="fb-text">' + esc(x.content) + '</div>' +
+          '<form class="fb-reply-form" data-form="fb-update" data-id="' + esc(x.id) + '">' +
+            '<textarea name="Reply" rows="2" maxlength="2000" placeholder="' + esc(t('fb.reply_ph')) + '">' + esc(x.reply) + '</textarea>' +
+            '<div class="toolbar"><button class="btn btn-sm" type="submit" name="st" value="DONE">' + esc(x.status === 'DONE' ? t('fb.save_done') : t('fb.mark_done')) + '</button>' +
+            (x.status === 'DONE' ? '<button class="btn btn-secondary btn-sm" type="button" data-act="fb-reopen" data-id="' + esc(x.id) + '">' + esc(t('fb.reopen')) + '</button>' : '') +
+            (x.handledAt ? '<span class="small muted">' + esc(t('rv.last_edit', { who: x.handledBy, at: x.handledAt })) + '</span>' : '') + '</div></form></div>';
+      }).join('') : '<div class="card empty">' + esc(t('fb.none')) + '</div>');
+  }
+  function saveFeedback(form, status) {
+    var btn = form.querySelector('button[type=submit]');
+    setBusy(btn, true);
+    api('fb.update', { FeedbackID: form.dataset.id, Status: status, Reply: form.querySelector('[name=Reply]').value }).then(function (d) {
+      S.fb = d; toast(t('acc.saved'), 'ok'); drawFeedbackAdmin();
+    }).catch(function (e) { setBusy(btn, false); toast(errMsg(e), 'err'); });
   }
 
   function submitProfile(form) {
@@ -2726,11 +2809,11 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
           (latest ? '<div class="ver-row"><span><strong>v' + esc(latest.Version) + '</strong> · ' + esc(latest.FileName) + ' · ' + esc(fmtSize(latest.SizeBytes)) + ' · ' + esc(shortTime(latest.UploadedAt)) + '</span>' +
             '<button class="btn btn-secondary btn-sm" data-act="sub-dl" data-id="' + esc(latest.SubmissionID) + '">' + esc(t('common.download')) + '</button></div>' +
             (latest.Note ? '<div class="sub-note">' + esc(t('sub.note')) + '：' + esc(latest.Note) + '</div>' : '') : '') + hist +
-          '<form class="upload-row" data-form="sub-up" data-item="' + esc(it.ItemID) + '" data-max="' + esc(it.MaxSizeMB) + '">' +
+          '<form class="upload-row" data-form="sub-up" data-item="' + esc(it.ItemID) + '" data-max="' + esc(it.MaxSizeMB) + '"' + (latest ? ' data-has-latest="1" data-note="' + esc(latest.Note || '') + '"' : '') + '>' +
             '<textarea name="Note" rows="2" maxlength="1000" class="sub-note-in" placeholder="' + esc(t('sub.note_ph')) + '">' + esc(latest && latest.Note ? latest.Note : '') + '</textarea>' +
             '<input type="file" name="File" accept=".' + it.Ext.join(',.') + '">' +
             '<button class="btn btn-sm" type="submit">' + esc(latest ? t('sub.reupload') : t('sub.upload')) + '</button>' +
-            (latest ? '<button class="btn btn-secondary btn-sm" type="button" data-act="sub-note-save">' + esc(t('sub.save_note')) + '</button>' : '') +
+
             '<span class="small muted">' + esc(t('sub.limit', { mb: it.MaxSizeMB, ext: it.Ext.join(', ') })) + '</span>' +
             '<div class="progress" hidden><div></div></div><div class="form-msg err"></div></form></div>';
       }).join('');
@@ -2739,7 +2822,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 
   /** 只更新檔案說明 */
   function saveSubNote(form) {
-    var btn = form.querySelector('[data-act="sub-note-save"]'), msg = form.querySelector('.form-msg');
+    var btn = form.querySelector('button[type=submit]'), msg = form.querySelector('.form-msg');
     var payload = { ItemID: form.dataset.item, Note: form.querySelector('[name=Note]').value };
     if (form.dataset.sid) payload.StartupID = form.dataset.sid;
     msg.textContent = '';
@@ -2758,9 +2841,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     var bar = form.querySelector('.progress');
     msg.textContent = '';
     if (!file) {
-      var nEl = form.querySelector('[name=Note]');
-      if (nEl && form.querySelector('[data-act="sub-note-save"]')) return saveSubNote(form);
-      msg.textContent = nEl && nEl.value.trim() ? t('sub.note_need_file') : t('err.ERR_REQUIRED') + '：' + t('att.file'); return;
+      // 沒有選檔案時：已上傳過且說明有變更，就只更新說明
+      var nEl = form.querySelector('[name=Note]'), nv = nEl ? nEl.value.trim() : '';
+      if (nEl && form.dataset.hasLatest === '1' && nv !== String(form.dataset.note || '').trim()) return saveSubNote(form);
+      msg.textContent = nv && form.dataset.hasLatest !== '1' ? t('sub.note_need_file') : t('err.ERR_REQUIRED') + '：' + t('att.file'); return;
     }
     if (file.size > Number(form.dataset.max) * 1048576) { msg.textContent = t('err.ERR_FILE_SIZE'); return; }
     var btn = form.querySelector('button[type=submit]');
@@ -3072,10 +3156,11 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
             (v.CheckedAt ? '<div class="small muted" style="margin-top:4px">' + esc(t('rv.last_edit', { who: v.CheckedBy, at: shortTime(v.CheckedAt) })) + '</div>' : '')
             : '<div class="small muted">' + subBadge(v.CheckStatus) + (v.PICComment ? ' ' + esc(v.PICComment) : '') + '</div>') + '</div>';
       }).join('') || '<div class="empty">' + esc(t('sub.st.MISSING')) + '</div>';
-      var up = '<form class="upload-row" data-form="sub-up-pic" data-item="' + esc(it.ItemID) + '" data-sid="' + esc(d.startup.StartupID) + '" data-max="' + esc(it.MaxSizeMB) + '">' +
+      var up = '<form class="upload-row" data-form="sub-up-pic" data-item="' + esc(it.ItemID) + '" data-sid="' + esc(d.startup.StartupID) + '" data-max="' + esc(it.MaxSizeMB) + '"' +
+        (d.versions.length ? ' data-has-latest="1" data-note="' + esc(d.versions[0].Note || '') + '"' : '') + '>' +
         '<textarea name="Note" rows="2" maxlength="1000" class="sub-note-in" placeholder="' + esc(t('sub.note_ph')) + '">' + esc(d.versions[0] && d.versions[0].Note ? d.versions[0].Note : '') + '</textarea>' +
         '<span class="small">' + esc(t('sub.upload_for')) + '</span><input type="file" name="File"><button class="btn btn-secondary btn-sm" type="submit">' + esc(t('sub.upload')) + '</button>' +
-        (d.versions.length ? '<button class="btn btn-secondary btn-sm" type="button" data-act="sub-note-save">' + esc(t('sub.save_note')) + '</button>' : '') +
+
         '<div class="progress" hidden><div></div></div><div class="form-msg err"></div></form>';
       openModal(d.startup.Name + '：' + itemName(it), list + up, '<button class="btn" data-act="sub-cell-close">' + esc(t('common.close')) + '</button>', 'lg');
     }).catch(function (e) { toast(errMsg(e), 'err'); });
@@ -4225,7 +4310,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     'notif-open': function (el) { notifOpen(el.dataset.id); },
     'notif-readall': function () { api('notif.read', { ids: [] }).then(function (d) { notifApply(d, true); drawNotifPanel(); }).catch(function (e) { toast(errMsg(e), 'err'); }); },
     'notif-perm': function () { notifRequestPerm(function () { drawNotifPanel(); if (S.view === 'settings') renderView(); }); },
-    'nav': function (el) { S.view = el.dataset.view; S.stuDetail = null; S.rvOpen = null; renderShell(); },
+    'nav': function (el) { S.prevView = S.view; ACTS._nav(el); },
+    '_nav': function (el) { S.view = el.dataset.view; S.stuDetail = null; S.rvOpen = null; renderShell(); },
     'modal-close': function () { closeModal(); evRefreshIfDirty(); },
     'ev-ics': function () {
       var e = S.ev.cur && S.ev.cur.event; if (!e || !e.Outlook) return;
@@ -4428,6 +4514,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
       });
     },
     'sub-cell': function (el) { S.sub.back = el.dataset.back || ''; openSubCell(el.dataset.sid, el.dataset.item); },
+    'fb-reopen': function (el) { var f = el.closest('form'); saveFeedback(f, 'OPEN'); },
     'set-tab': function (el) { S.setTab = el.dataset.tab; renderView(); },
     'wa-open': function () { S.wa = { msg: {} }; openWaModal(); },
     'wa-toggle': function (el) { S.wa.open = S.wa.open === el.dataset.sid ? '' : el.dataset.sid; openWaModal(); },
@@ -4467,7 +4554,6 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
         }).catch(function () {});
       } else after();
     },
-    'sub-note-save': function (el) { saveSubNote(el.closest('form')); },
     'sub-stu': function (el) { openSubStartup(el.dataset.sid); },
     'sub-item-view': function (el) { openSubItem(el.dataset.id); },
     'crit-new': function (el) { openCritModal(el.dataset.round, null); },
@@ -4610,6 +4696,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     'reset': submitReset,
     'pwd': submitPwd,
     'profile': submitProfile,
+    'feedback': submitFeedback,
+    'fb-update': function (f) { saveFeedback(f, 'DONE'); },
     'acc': function () { var b = document.querySelector('[data-act="acc-save"]'); if (b) saveAccount(b); },
     'team': function () { var b = document.querySelector('[data-act="team-save"]'); if (b) saveTeam(b); },
     'reg': submitRegister,
@@ -4690,6 +4778,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 
   document.addEventListener('change', function (e) {
     if (e.target && e.target.dataset && e.target.dataset.rf && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT')) rfInput(e.target);
+    if (e.target && e.target.id === 'fb-filter') { S.fbFilter = e.target.value; drawFeedbackAdmin(); }
     if (e.target && e.target.dataset && e.target.dataset.meFlag) {
       var me = S.me, cb = e.target, upd = { DisplayNameZh: me.DisplayNameZh, DisplayNameEn: me.DisplayNameEn, DefaultLang: me.DefaultLang };
       upd[cb.dataset.meFlag] = cb.checked;
