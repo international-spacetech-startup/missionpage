@@ -454,6 +454,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 .fb-text{white-space:pre-wrap;word-break:break-word;font-size:14px}
 .fb-reply{margin-top:6px;padding:8px 10px;background:#f0f6ff;border-radius:6px;font-size:13px;white-space:pre-wrap}
 .fb-admin{max-width:900px}.fb-reply-form{margin-top:10px}.fb-reply-form textarea{width:100%;box-sizing:border-box}
+.fb-text-in{width:100%;box-sizing:border-box;margin-bottom:8px}
 </style>
 
   </head>
@@ -889,8 +890,6 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     var n = ((S.notif && S.notif.items) || []).filter(function (x) { return x.id === id; })[0];
     var p = $('#notif-panel'); if (p) p.hidden = true;
     if (n && !n.read) api('notif.read', { ids: [id] }).then(function (d) { notifApply(d, true); }).catch(function () {});
-    if (n && n.kind === 'FEEDBACK') S.setTab = 'feedback';
-    if (n && n.kind === 'FEEDBACK_REPLY') S.setTab = 'personal';
     if (n && n.view) { S.view = n.view; S.stuDetail = null; S.rvOpen = null; renderShell(); }
   }
   function notifRequestPerm(after) {
@@ -1100,69 +1099,29 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
         '<p class="hint">' + esc(t('notif.email_hint')) + '</p>' +
       '</div>' +
       '<div class="card"><h3 class="card-title">' + esc(t('fb.title')) + '</h3>' +
-        '<p class="hint" style="margin-top:0">' + esc(t('fb.desc')) + '</p>' +
-        '<form data-form="feedback">' +
-          '<div class="field"><label>' + esc(t('fb.cat')) + '</label><select name="Category">' + ['BUG', 'IDEA', 'CONTENT', 'OTHER'].map(function (c) {
-            return '<option value="' + c + '">' + esc(t('fb.cat.' + c)) + '</option>'; }).join('') + '</select></div>' +
-          '<div class="field"><label>' + esc(t('fb.content')) + '</label><textarea name="Content" rows="5" maxlength="3000" placeholder="' + esc(t('fb.ph')) + '"></textarea></div>' +
-          '<div class="form-msg err" id="fb-msg"></div>' +
-          '<button class="btn" type="submit">' + esc(t('fb.submit')) + '</button>' +
-        '</form><div id="fb-mine"></div></div>' +
+        '<form data-form="feedback"><textarea name="Content" rows="5" maxlength="3000" class="fb-text-in" placeholder="' + esc(t('fb.ph')) + '"></textarea>' +
+          '<div class="form-msg err" id="fb-msg"></div><button class="btn" type="submit">' + esc(t('fb.submit')) + '</button></form></div>' +
     '</div>';
-    loadMyFeedback();
   }
 
   /* ---------- 意見回饋 ---------- */
-  var FB_CAT_BADGE = { BUG: 'danger', IDEA: 'blue', CONTENT: 'warn', OTHER: '' };
-  function loadMyFeedback() {
-    api('fb.mine', {}).then(function (d) {
-      var box = $('#fb-mine'); if (!box || !d.items.length) return;
-      box.innerHTML = '<div class="fb-mine"><div class="small muted" style="margin:14px 0 6px">' + esc(t('fb.mine')) + '</div>' + d.items.map(function (x) {
-        return '<div class="fb-item"><div class="fb-meta"><span class="badge ' + (FB_CAT_BADGE[x.cat] || '') + '">' + esc(t('fb.cat.' + x.cat)) + '</span>' +
-          '<span class="small muted">' + esc(x.at) + '</span><span class="badge ' + (x.status === 'DONE' ? 'ok' : '') + '">' + esc(t('fb.st.' + x.status)) + '</span></div>' +
-          '<div class="fb-text">' + esc(x.content) + '</div>' +
-          (x.reply ? '<div class="fb-reply"><strong>' + esc(t('fb.reply_from')) + '</strong>' + esc(x.reply) + '</div>' : '') + '</div>';
-      }).join('') + '</div>';
-    }).catch(function () { /* 略過 */ });
-  }
   function submitFeedback(form) {
     var d = formData(form), btn = form.querySelector('button[type=submit]'), msg = $('#fb-msg');
     msg.textContent = '';
     if (!String(d.Content || '').trim()) { msg.textContent = t('fb.need_content'); return; }
     setBusy(btn, true);
-    api('fb.submit', { Category: d.Category, Content: d.Content, Page: S.prevView || '' }).then(function () {
-      setBusy(btn, false); form.reset(); toast(t('fb.thanks'), 'ok'); loadMyFeedback();
+    api('fb.submit', { Content: d.Content, Page: S.prevView || '' }).then(function () {
+      setBusy(btn, false); form.reset(); toast(t('fb.thanks'), 'ok');
     }).catch(function (e) { setBusy(btn, false); msg.textContent = errMsg(e); });
   }
   function viewFeedbackAdmin(box) {
     box.innerHTML = '<div class="empty"><div class="spinner" style="margin:0 auto"></div></div>';
-    api('fb.list', {}).then(function (d) { S.fb = d; drawFeedbackAdmin(); }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(errMsg(e)) + '</div>'; });
-  }
-  function drawFeedbackAdmin() {
-    var box = $('#set-body'), d = S.fb; if (!box || !d) return;
-    var f = S.fbFilter || 'OPEN';
-    var list = d.items.filter(function (x) { return f === 'ALL' || x.status === f; });
-    box.innerHTML = '<div class="toolbar"><select id="fb-filter">' + ['OPEN', 'DONE', 'ALL'].map(function (k) {
-        return '<option value="' + k + '"' + (f === k ? ' selected' : '') + '>' + esc(t('fb.filter.' + k)) + '</option>'; }).join('') + '</select>' +
-        '<span class="muted small">' + esc(t('fb.open_n', { n: d.open })) + '</span></div>' +
-      (list.length ? list.map(function (x) {
-        return '<div class="card fb-admin"><div class="fb-meta"><span class="badge ' + (FB_CAT_BADGE[x.cat] || '') + '">' + esc(t('fb.cat.' + x.cat)) + '</span>' +
-            '<strong>' + esc(x.name) + '</strong><span class="small muted">' + esc(t('role.' + x.role)) + (x.unit ? '・' + esc(x.unit) : '') + '・' + esc(x.at) + (x.page ? '・' + esc(t('nav.' + x.page)) : '') + '</span>' +
-            '<span class="badge ' + (x.status === 'DONE' ? 'ok' : 'warn') + '">' + esc(t('fb.st.' + x.status)) + '</span></div>' +
-          '<div class="fb-text">' + esc(x.content) + '</div>' +
-          '<form class="fb-reply-form" data-form="fb-update" data-id="' + esc(x.id) + '">' +
-            '<textarea name="Reply" rows="2" maxlength="2000" placeholder="' + esc(t('fb.reply_ph')) + '">' + esc(x.reply) + '</textarea>' +
-            '<div class="toolbar"><button class="btn btn-sm" type="submit" name="st" value="DONE">' + esc(x.status === 'DONE' ? t('fb.save_done') : t('fb.mark_done')) + '</button>' +
-            (x.status === 'DONE' ? '<button class="btn btn-secondary btn-sm" type="button" data-act="fb-reopen" data-id="' + esc(x.id) + '">' + esc(t('fb.reopen')) + '</button>' : '') +
-            (x.handledAt ? '<span class="small muted">' + esc(t('rv.last_edit', { who: x.handledBy, at: x.handledAt })) + '</span>' : '') + '</div></form></div>';
-      }).join('') : '<div class="card empty">' + esc(t('fb.none')) + '</div>');
-  }
-  function saveFeedback(form, status) {
-    var btn = form.querySelector('button[type=submit]');
-    setBusy(btn, true);
-    api('fb.update', { FeedbackID: form.dataset.id, Status: status, Reply: form.querySelector('[name=Reply]').value }).then(function (d) {
-      S.fb = d; toast(t('acc.saved'), 'ok'); drawFeedbackAdmin();
-    }).catch(function (e) { setBusy(btn, false); toast(errMsg(e), 'err'); });
+    api('fb.list', {}).then(function (d) {
+      box.innerHTML = d.items.length ? '<div class="fb-list">' + d.items.map(function (x) {
+        return '<div class="card fb-admin"><div class="fb-meta"><strong>' + esc(x.name) + '</strong><span class="small muted">' + esc(t('role.' + x.role)) +
+          (x.unit ? '・' + esc(x.unit) : '') + '・' + esc(x.at) + (x.page ? '・' + esc(t('nav.' + x.page)) : '') + '</span></div><div class="fb-text">' + esc(x.content) + '</div></div>';
+      }).join('') + '</div>' : '<div class="card empty">' + esc(t('fb.none')) + '</div>';
+    }).catch(function (e) { box.innerHTML = '<div class="card">' + esc(errMsg(e)) + '</div>'; });
   }
 
   function submitProfile(form) {
@@ -4514,7 +4473,6 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
       });
     },
     'sub-cell': function (el) { S.sub.back = el.dataset.back || ''; openSubCell(el.dataset.sid, el.dataset.item); },
-    'fb-reopen': function (el) { var f = el.closest('form'); saveFeedback(f, 'OPEN'); },
     'set-tab': function (el) { S.setTab = el.dataset.tab; renderView(); },
     'wa-open': function () { S.wa = { msg: {} }; openWaModal(); },
     'wa-toggle': function (el) { S.wa.open = S.wa.open === el.dataset.sid ? '' : el.dataset.sid; openWaModal(); },
@@ -4697,7 +4655,6 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     'pwd': submitPwd,
     'profile': submitProfile,
     'feedback': submitFeedback,
-    'fb-update': function (f) { saveFeedback(f, 'DONE'); },
     'acc': function () { var b = document.querySelector('[data-act="acc-save"]'); if (b) saveAccount(b); },
     'team': function () { var b = document.querySelector('[data-act="team-save"]'); if (b) saveTeam(b); },
     'reg': submitRegister,
@@ -4778,7 +4735,6 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 
   document.addEventListener('change', function (e) {
     if (e.target && e.target.dataset && e.target.dataset.rf && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT')) rfInput(e.target);
-    if (e.target && e.target.id === 'fb-filter') { S.fbFilter = e.target.value; drawFeedbackAdmin(); }
     if (e.target && e.target.dataset && e.target.dataset.meFlag) {
       var me = S.me, cb = e.target, upd = { DisplayNameZh: me.DisplayNameZh, DisplayNameEn: me.DisplayNameEn, DefaultLang: me.DefaultLang };
       upd[cb.dataset.meFlag] = cb.checked;
