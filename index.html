@@ -425,6 +425,24 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 .wa-text{width:100%;font:inherit;font-size:13px;line-height:1.5;padding:10px;border:1px solid var(--line,#dde2ea);border-radius:8px;resize:vertical;box-sizing:border-box}
 .wa-h{margin:14px 0 6px;font-size:14px}.wa-edit-row td{background:#f7faf8}.wa-num{min-width:220px}
 .set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;max-width:980px}
+.forgot-row{display:flex;justify-content:flex-end;margin:-6px 0 10px}
+.sub-note{margin:6px 0 4px;padding:8px 10px;background:#f6f8fb;border-left:3px solid var(--accent);border-radius:6px;font-size:13px;white-space:pre-wrap}
+.upload-row .sub-note-in{flex:1 1 100%;width:100%;font-size:13px}
+.rf-sec-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.rf-sec-foot .rf-readd{width:auto;min-width:220px;font-size:13px;padding:5px 8px}
+.rf-flags .rf-del{color:var(--danger,#c62828)}.icon-btn-ph{display:inline-block;width:26px}
+.notif-wrap{position:relative}
+.notif-btn{position:relative;font-size:15px;line-height:1}
+.notif-count{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center}
+.notif-panel{position:absolute;right:0;top:calc(100% + 8px);width:360px;max-width:92vw;background:#fff;color:var(--ink,#1b2333);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(10,20,40,.22);z-index:60;overflow:hidden}
+.notif-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.notif-list{max-height:60vh;overflow:auto}
+.notif-item{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;cursor:pointer;font:inherit;color:inherit}
+.notif-item:hover{background:#f5f8fc}
+.notif-item.unread{background:#f0f6ff}.notif-item.unread .notif-t{font-weight:700}
+.notif-item.unread .notif-t::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:middle}
+.notif-t{font-size:13.5px}.notif-b{font-size:12.5px;color:var(--muted,#667085)}.notif-at{font-size:11.5px;color:var(--muted,#98a2b3)}
+.notif-empty{padding:24px 14px;text-align:center;color:var(--muted,#667085);font-size:13px}
+.notif-foot{padding:10px 14px;border-top:1px solid var(--line);text-align:center}
 </style>
 
   </head>
@@ -599,7 +617,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
   }
 
   function clearSession() {
-    rcClear(); S.prefetched = false;
+    rcClear(); S.prefetched = false; notifStop();
     S.token = null; S.me = null; S.acc = null; S.team = null; S.view = 'home'; S.stu = null; S.stuDetail = null; S.stuData = null; S.rvOpen = null; S.rvRound = null;
     LS.del('tacc_token');
   }
@@ -615,6 +633,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
       S.dict = dict || {};
       S.token = LS.get('tacc_token');
       if (document.body.dataset.page === 'apply') S.publicView = 'apply';
+      if (document.body.dataset.page === 'reset' && urlParam('token')) { S.publicView = 'reset'; S.resetToken = urlParam('token'); return render(); }
       if (!S.token) return render();
       return api('me.get').then(function (me) {
         S.me = me; applyLang(me.DefaultLang || S.lang); render();
@@ -627,6 +646,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
   /* ================= 主畫面切換 ================= */
   function render() {
     if (S.publicView === 'apply') { renderRegister(); return pushNav(); }
+    if (S.publicView === 'reset') return renderReset();
+    if (S.publicView === 'forgot') return renderForgot(S.forgotPrefill);
     if (!S.me) { renderLogin(); return pushNav(); }
     if (S.me.MustChangePwd) return renderForceChange();
     renderShell();
@@ -651,15 +672,79 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
               '<input id="lg-id" name="id" type="text" autocomplete="username" required></div>' +
             '<div class="field"><label for="lg-pw">' + esc(t('login.password')) + '</label>' +
               '<input id="lg-pw" name="password" type="password" autocomplete="current-password" required></div>' +
+            '<div class="forgot-row"><button type="button" class="link-btn small" data-act="forgot">' + esc(t('login.forgot')) + '</button></div>' +
             '<div class="form-msg err" id="lg-msg"></div>' +
             '<button class="btn btn-block" type="submit">' + esc(t('login.submit')) + '</button>' +
-            '<p class="small muted" style="margin-top:16px">' + esc(t('login.help')) + '</p>' +
             '<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)"><button type="button" class="link-btn" data-act="go-apply">' + esc(t('reg.link')) + ' &rarr;</button></div>' +
           '</form>' +
         '</section>' +
       '</div>';
     applyHero($('#login-hero'));
     var id = $('#lg-id'); if (id) id.focus();
+  }
+
+  /* ---------- 忘記密碼與重設密碼 ---------- */
+  function urlParam(name) {
+    try { return new URLSearchParams(location.search).get(name) || ''; } catch (e) { return ''; }
+  }
+  function authCardShell(inner) {
+    return '<div class="login-wrap space-bg" id="login-hero" data-hero="login">' +
+      '<div class="space-deco"><div class="planet"></div><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div></div>' +
+      '<section class="login-intro">' +
+        '<div class="hero-brand">' + logoHtml() + '<div class="hero-org">TAIWAN ACCELERATOR PLUS</div></div>' +
+        '<div class="hero-copy"><div class="hero-eyebrow">' + esc(t('app.subtitle')) + '</div><div class="hero-title">' + esc(t('app.title')) + '</div></div>' +
+      '</section>' +
+      '<section class="login-panel"><div class="login-lang"><button class="btn btn-ghost btn-sm" data-act="lang">' + esc(t('lang.switch')) + '</button></div>' + inner + '</section></div>';
+  }
+  function renderForgot(prefill) {
+    $('#app').innerHTML = authCardShell(
+      '<form class="login-card glass" data-form="forgot" autocomplete="on">' +
+        '<h1>' + esc(t('forgot.title')) + '</h1>' +
+        '<p class="muted" style="margin-top:-4px">' + esc(t('forgot.desc')) + '</p>' +
+        '<div class="field"><label for="fg-id">' + esc(t('login.id')) + '</label><input id="fg-id" name="id" type="text" autocomplete="username" value="' + esc(prefill || '') + '" required></div>' +
+        '<div class="form-msg err" id="fg-msg"></div>' +
+        '<button class="btn btn-block" type="submit">' + esc(t('forgot.submit')) + '</button>' +
+        '<p class="small muted" style="margin-top:14px">' + esc(t('forgot.help')) + '</p>' +
+        '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><button type="button" class="link-btn" data-act="back-login">&larr; ' + esc(t('forgot.back')) + '</button></div>' +
+      '</form>');
+    applyHero($('#login-hero'));
+    var el = $('#fg-id'); if (el) el.focus();
+  }
+  function submitForgot(form) {
+    var d = formData(form), btn = form.querySelector('button[type=submit]'), msg = $('#fg-msg');
+    msg.textContent = '';
+    if (!String(d.id || '').trim()) { msg.textContent = t('forgot.need_id'); return; }
+    setBusy(btn, true);
+    api('auth.forgot', { id: d.id }).then(function () {
+      form.innerHTML = '<h1>' + esc(t('forgot.sent_title')) + '</h1><p>' + esc(t('forgot.sent')) + '</p>' +
+        '<button type="button" class="btn btn-block" data-act="back-login">' + esc(t('forgot.back')) + '</button>';
+    }).catch(function (e) { setBusy(btn, false); msg.textContent = errMsg(e); });
+  }
+  function renderReset() {
+    $('#app').innerHTML = authCardShell(
+      '<form class="login-card glass" data-form="reset" autocomplete="off">' +
+        '<h1>' + esc(t('reset.title')) + '</h1>' +
+        '<p class="muted" style="margin-top:-4px">' + esc(t('reset.desc')) + '</p>' +
+        '<div class="field"><label>' + esc(t('pwd.new')) + '</label><input name="password" type="password" autocomplete="new-password" required></div>' +
+        '<div class="field"><label>' + esc(t('pwd.confirm')) + '</label><input name="confirm" type="password" autocomplete="new-password" required></div>' +
+        '<div class="form-msg err" id="rs-msg"></div>' +
+        '<button class="btn btn-block" type="submit">' + esc(t('reset.submit')) + '</button>' +
+        '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><button type="button" class="link-btn" data-act="back-login">&larr; ' + esc(t('forgot.back')) + '</button></div>' +
+      '</form>');
+    applyHero($('#login-hero'));
+  }
+  function submitReset(form) {
+    var d = formData(form), btn = form.querySelector('button[type=submit]'), msg = $('#rs-msg');
+    msg.textContent = '';
+    if (!d.password) { msg.textContent = t('err.ERR_PWD_WEAK'); return; }
+    if (d.password !== d.confirm) { msg.textContent = t('pwd.mismatch'); return; }
+    setBusy(btn, true);
+    api('auth.reset', { token: S.resetToken, password: d.password }).then(function (r) {
+      S.resetToken = '';
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* 略過 */ }
+      form.innerHTML = '<h1>' + esc(t('reset.done_title')) + '</h1><p>' + esc(t('reset.done', { user: r.username })) + '</p>' +
+        '<button type="button" class="btn btn-block" data-act="back-login">' + esc(t('login.submit')) + '</button>';
+    }).catch(function (e) { setBusy(btn, false); msg.textContent = errMsg(e); });
   }
 
   function submitLogin(form) {
@@ -722,6 +807,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
         '<div class="brand-title">' + esc(t('app.title')) + '</div>' +
         '<div class="brand-sub">' + esc(t('app.subtitle')) + '</div></div></div>' +
       '<div class="top-actions">' +
+        '<div class="notif-wrap"><button class="btn btn-ghost btn-sm notif-btn" data-act="notif-toggle" aria-label="' + esc(t('notif.title')) + '" title="' + esc(t('notif.title')) + '">&#128276;<span class="notif-count" id="notif-count"' + (S.notif && S.notif.unread ? '' : ' hidden') + '>' + (S.notif && S.notif.unread > 99 ? '99+' : (S.notif ? S.notif.unread : '')) + '</span></button>' +
+          '<div class="notif-panel" id="notif-panel" hidden></div></div>' +
         '<div class="user-chip"><span>' + esc(displayName(me)) + '</span><span class="r">' + esc(roleTxt) + '</span></div>' +
         '<button class="btn btn-ghost btn-sm" data-act="lang">' + esc(t('lang.switch')) + '</button>' +
         '<button class="btn btn-ghost btn-sm" data-act="logout">' + esc(t('nav.logout')) + '</button>' +
@@ -738,7 +825,67 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     }).join('');
     $('#app').innerHTML = topbarHtml() +
       '<div class="layout"><nav class="sidenav">' + nav + '</nav><main id="main"></main></div>';
+    notifStart();
     renderView();
+  }
+
+  /* ---------- 通知：鈴鐺、瀏覽器通知（每 2 分鐘檢查一次） ---------- */
+  var NOTIF_POLL_MS = 120000;
+  function notifTitle(n) { return S.lang === 'zh' ? (n.zh || n.en) : (n.en || n.zh); }
+  function notifBody(n) { return S.lang === 'zh' ? (n.bodyZh || n.bodyEn) : (n.bodyEn || n.bodyZh); }
+  function notifStart() {
+    if (S.notifTimer) return;
+    notifLoad(true);
+    S.notifTimer = setInterval(function () { if (S.token) notifLoad(false); }, NOTIF_POLL_MS);
+  }
+  function notifStop() { if (S.notifTimer) clearInterval(S.notifTimer); S.notifTimer = null; S.notif = null; S.notifSeen = null; }
+  function notifLoad(first) {
+    if (!S.token) return;
+    api('notif.list', {}).then(function (d) { notifApply(d, first); }).catch(function () { /* 略過 */ });
+  }
+  function notifApply(d, first) {
+    var seen = S.notifSeen || {};
+    var fresh = first ? [] : d.items.filter(function (n) { return !n.read && !seen[n.id]; });
+    S.notifSeen = {}; d.items.forEach(function (n) { S.notifSeen[n.id] = true; });
+    S.notif = d;
+    var c = $('#notif-count');
+    if (c) { c.hidden = !d.unread; c.textContent = d.unread > 99 ? '99+' : d.unread; }
+    try { document.title = (d.unread ? '(' + d.unread + ') ' : '') + (S.baseTitle || (S.baseTitle = document.title.replace(/^\(\d+\+?\) /, ''))); } catch (e) { /* 略過 */ }
+    var p = $('#notif-panel'); if (p && !p.hidden) drawNotifPanel();
+    fresh.slice(0, 3).forEach(function (n) {
+      if (window.Notification && Notification.permission === 'granted') {
+        try {
+          var bn = new Notification(notifTitle(n), { body: notifBody(n) || '', icon: 'favicon.png', tag: n.id });
+          bn.onclick = function () { window.focus(); notifOpen(n.id); bn.close(); };
+        } catch (e) { /* 部分瀏覽器僅允許在背景服務中顯示 */ }
+      }
+      toast(notifTitle(n), 'ok');
+    });
+  }
+  function drawNotifPanel() {
+    var p = $('#notif-panel'), d = S.notif || { items: [], unread: 0 };
+    if (!p) return;
+    p.innerHTML = '<div class="notif-head"><strong>' + esc(t('notif.title')) + '</strong>' +
+        (d.unread ? '<button class="link-btn small" data-act="notif-readall">' + esc(t('notif.read_all')) + '</button>' : '') + '</div>' +
+      (d.items.length ? '<div class="notif-list">' + d.items.map(function (n) {
+        return '<button class="notif-item' + (n.read ? '' : ' unread') + '" data-act="notif-open" data-id="' + esc(n.id) + '">' +
+          '<span class="notif-t">' + esc(notifTitle(n)) + '</span>' + (notifBody(n) ? '<span class="notif-b">' + esc(notifBody(n)) + '</span>' : '') +
+          '<span class="notif-at">' + esc(n.at) + '</span></button>';
+      }).join('') + '</div>' : '<div class="notif-empty">' + esc(t('notif.none')) + '</div>') +
+      (window.Notification && Notification.permission !== 'granted' ? '<div class="notif-foot"><button class="link-btn small" data-act="notif-perm">' + esc(t('notif.enable_browser')) + '</button></div>' : '');
+  }
+  function notifOpen(id) {
+    var n = ((S.notif && S.notif.items) || []).filter(function (x) { return x.id === id; })[0];
+    var p = $('#notif-panel'); if (p) p.hidden = true;
+    if (n && !n.read) api('notif.read', { ids: [id] }).then(function (d) { notifApply(d, true); }).catch(function () {});
+    if (n && n.view) { S.view = n.view; S.stuDetail = null; S.rvOpen = null; renderShell(); }
+  }
+  function notifRequestPerm(after) {
+    if (!window.Notification) { toast(t('notif.unsupported'), 'err'); return; }
+    Notification.requestPermission().then(function (r) {
+      toast(r === 'granted' ? t('notif.browser_on') : t('notif.browser_denied'), r === 'granted' ? 'ok' : 'err');
+      if (after) after();
+    });
   }
 
   function renderView() {
@@ -913,6 +1060,15 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
           '<button class="btn" type="submit">' + esc(t('common.save')) + '</button>' +
         '</form></div>' +
       '<div class="card"><h3 class="card-title">' + esc(t('pwd.title')) + '</h3>' + pwdFormHtml() + '</div>' +
+      '<div class="card"><h3 class="card-title">' + esc(t('notif.settings')) + '</h3>' +
+        '<p class="hint" style="margin-top:0">' + esc(t('notif.settings_desc')) + '</p>' +
+        '<div class="kv"><span class="muted">' + esc(t('notif.browser')) + '</span><strong>' + esc(!window.Notification ? t('notif.unsupported') :
+          Notification.permission === 'granted' ? t('notif.on') : Notification.permission === 'denied' ? t('notif.blocked') : t('notif.off')) + '</strong></div>' +
+        (window.Notification && Notification.permission === 'default' ? '<button class="btn btn-secondary btn-sm" style="margin:6px 0 10px" data-act="notif-perm">' + esc(t('notif.enable_browser')) + '</button>' : '') +
+        (window.Notification && Notification.permission === 'denied' ? '<p class="hint">' + esc(t('notif.blocked_hint')) + '</p>' : '') +
+        '<label class="check" style="margin-top:10px"><input type="checkbox" id="set-notify-email"' + (me.NotifyEmail ? ' checked' : '') + '>' + esc(t('notif.email_digest')) + '</label>' +
+        '<p class="hint">' + esc(t('notif.email_hint')) + '</p>' +
+      '</div>' +
     '</div>';
   }
 
@@ -955,8 +1111,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
         '<input type="search" id="acc-q" placeholder="' + esc(t('acc.search')) + '" value="' + esc(S.accFilter.q) + '">' +
         '<select id="acc-role">' +
           '<option value="">' + esc(t('acc.all_roles')) + '</option>' +
-          ['PIC', 'REVIEWER', 'STARTUP'].map(function (r) {
-            return '<option value="' + r + '"' + (S.accFilter.role === r ? ' selected' : '') + '>' + esc(t('role.' + r)) + '</option>';
+          ['PIC', 'REVIEWER', 'STARTUP', 'STARTUP_SELECTED'].map(function (r) {
+            return '<option value="' + r + '"' + (S.accFilter.role === r ? ' selected' : '') + '>' + esc(r === 'STARTUP' ? t('acc.role_startup_all') : r === 'STARTUP_SELECTED' ? t('acc.role_startup_sel') : t('role.' + r)) + '</option>';
           }).join('') +
         '</select><span class="muted small" id="acc-count"></span></div>' +
       '<div id="acc-table"><div class="empty"><div class="spinner" style="margin:0 auto"></div></div></div>';
@@ -972,7 +1128,11 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     var q = S.accFilter.q.trim().toLowerCase();
     var role = S.accFilter.role;
     return (S.acc ? S.acc.accounts : []).filter(function (a) {
-      if (role && a.Role !== role) return false;
+      if (role === 'STARTUP_SELECTED') {
+        if (a.Role !== 'STARTUP') return false;
+        var st = (S.acc.startups || []).filter(function (s) { return s.StartupID === a.StartupID; })[0];
+        if (!st || !st.Selected) return false;
+      } else if (role && a.Role !== role) return false;
       if (!q) return true;
       return [a.Username, a.Email, a.DisplayNameZh, a.DisplayNameEn, a.UnitLabel].join(' ').toLowerCase().indexOf(q) >= 0;
     });
@@ -1809,7 +1969,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
       '<select id="stu-result"><option value="">' + esc(t('stu.all_results')) + '</option>' + RESULT_LIST.map(function (r) {
         return '<option value="' + r + '"' + (f.result === r ? ' selected' : '') + '>' + esc(t('pub.' + r)) + '</option>'; }).join('') + '</select>' +
       '<select id="stu-sort"><option value="id"' + (f.sort === 'id' ? ' selected' : '') + '>' + esc(t('stu.sort_default')) + '</option>' +
-        '<option value="rank"' + (f.sort === 'rank' ? ' selected' : '') + '>' + esc(t('stu.sort_rank')) + '</option></select>' +
+        '<option value="rank"' + (f.sort === 'rank' ? ' selected' : '') + '>' + esc(t('stu.sort_rank')) + '</option>' +
+        '<option value="alpha"' + (f.sort === 'alpha' ? ' selected' : '') + '>' + esc(t('stu.sort_alpha')) + '</option></select>' +
       '<label class="check"><input type="checkbox" id="stu-selonly"' + (f.selectedOnly ? ' checked' : '') + '>' + esc(t('stu.only_selected')) + '</label>' +
       '<label class="check"><input type="checkbox" id="stu-mine"' + (f.mine ? ' checked' : '') + '>' + esc(t('stu.mine')) + '</label>' +
       '<span class="muted small" id="stu-count"></span>';
@@ -1827,6 +1988,9 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
       return [s.StartupID, s.CompanyName, s.TeamName, s.Country].join(' ').toLowerCase().indexOf(q) >= 0;
     });
     if (f.sort === 'rank') list = list.slice().sort(function (a, b) { return rankKey(a) - rankKey(b) || (a.StartupID < b.StartupID ? -1 : 1); });
+    if (f.sort === 'alpha') list = list.slice().sort(function (a, b) {
+      return String(a.TeamName || a.CompanyName || '').localeCompare(String(b.TeamName || b.CompanyName || ''), 'en', { sensitivity: 'base', numeric: true });
+    });
     var cnt = $('#stu-count'); if (cnt) cnt.textContent = t('stu.count', { n: list.length });
     if (!list.length) { box.innerHTML = '<div class="table-wrap"><div class="empty">' + esc(t('common.empty')) + '</div></div>'; return; }
     box.innerHTML = '<div class="table-wrap"><table class="tbl clickable"><thead><tr>' +
@@ -1907,7 +2071,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
   /** 編輯器畫面 */
   function drawRegForm() {
     var box = $('#rf-body'); if (!box) return;
-    var F = S.rf.form, secOpts = F.sections.map(function (sec, si) { return { i: si, l: Ltxt(sec.title) || (sec.base ? t(sec.base) : t('regset.section') + ' ' + (si + 1)) }; });
+    var F = S.rf.form, used = {};
+    F.sections.forEach(function (sec) { (sec.items || []).forEach(function (it) { if (it.f) used[it.f] = true; }); });
+    var missing = Object.keys(REG_META).filter(function (k) { return !used[k]; });
+    var secOpts = F.sections.map(function (sec, si) { return { i: si, l: Ltxt(sec.title) || (sec.base ? t(sec.base) : t('regset.section') + ' ' + (si + 1)) }; });
     box.innerHTML = F.sections.map(function (sec, si) {
       var items = (sec.items || []).map(function (it, ii) {
         var key = si + '.' + ii, locked = it.f && S.rf.locked.indexOf(it.f) >= 0, cb = it.f && REG_META[it.f] && REG_META[it.f].type === 'checkbox';
@@ -1936,7 +2103,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
           '<span class="rf-flags">' +
             '<label class="check small"><input type="checkbox" data-rf="req" data-k="' + key + '"' + (it.req ? ' checked' : '') + (locked || cb ? ' disabled' : '') + '>' + esc(t('regset.req')) + '</label>' +
             '<label class="check small"><input type="checkbox" data-rf="show" data-k="' + key + '"' + (!it.hidden ? ' checked' : '') + (locked ? ' disabled' : '') + '>' + esc(t('regset.show')) + '</label>' +
-            (it.q ? '<button type="button" class="icon-btn" data-act="rf-del" data-k="' + key + '" title="' + esc(t('common.delete')) + '" aria-label="delete">&times;</button>' : '') +
+            (!locked ? '<button type="button" class="icon-btn rf-del" data-act="rf-del" data-k="' + key + '" title="' + esc(t('regset.del_q')) + '" aria-label="delete">&times;</button>' : '<span class="icon-btn-ph"></span>') +
           '</span></div>' + detail + '</div>';
       }).join('');
       return '<div class="rf-sec card">' +
@@ -1947,7 +2114,9 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
           (sec.items.length ? '' : '<button type="button" class="icon-btn" data-act="rf-sec-del" data-k="' + si + '" aria-label="delete">&times;</button>') + '</span></div>' +
         '<input type="text" class="rf-sec-desc" data-rf="desc.zh" data-k="' + si + '" value="' + esc(sec.desc.zh || '') + '" placeholder="' + esc(t('regset.section_desc')) + '">' +
         '<div class="rf-items">' + (items || '<p class="muted small">' + esc(t('regset.empty_section')) + '</p>') + '</div>' +
-        '<button type="button" class="btn btn-secondary btn-sm" data-act="rf-add" data-k="' + si + '">+ ' + esc(t('regset.add_q')) + '</button></div>';
+        '<div class="rf-sec-foot"><button type="button" class="btn btn-secondary btn-sm" data-act="rf-add" data-k="' + si + '">+ ' + esc(t('regset.add_q')) + '</button>' +
+          (missing.length ? '<select class="rf-readd" data-rf-add="' + si + '"><option value="">' + esc(t('regset.readd')) + '</option>' + missing.map(function (k) {
+            return '<option value="' + esc(k) + '">' + esc(t('f.' + k)) + '</option>'; }).join('') + '</select>' : '') + '</div></div>';
     }).join('');
     if (S.rf.preview) drawRegPreview();
   }
@@ -2531,7 +2700,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
         var local = tzTime(it.DueAt, d.timeZone);
         var hist = x.versions.length > 1 ? '<details class="small"><summary>' + esc(t('sub.versions', { n: x.versions.length })) + '</summary>' +
           x.versions.slice(1).map(function (v) {
-            return '<div class="ver-row"><span>v' + esc(v.Version) + ' · ' + esc(v.FileName) + ' · ' + esc(shortTime(v.UploadedAt)) + '</span>' +
+            return '<div class="ver-row"><span>v' + esc(v.Version) + ' · ' + esc(v.FileName) + ' · ' + esc(shortTime(v.UploadedAt)) + (v.Note ? ' · ' + esc(v.Note) : '') + '</span>' +
               '<button class="link-btn small" data-act="sub-dl" data-id="' + esc(v.SubmissionID) + '">' + esc(t('common.download')) + '</button></div>';
           }).join('') + '</details>' : '';
         return '<div class="card"><div class="page-head" style="margin-bottom:6px"><div><h3 style="margin:0">' + esc(itemName(it)) +
@@ -2544,8 +2713,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
             return '<button type="button" class="ref-chip link" data-act="ref-dl" data-item="' + esc(it.ItemID) + '" data-id="' + esc(f.id) + '">&#8681; ' + esc(f.name) + '</button>'; }).join('') + '</div>' : '') +
           (latest && latest.CheckStatus === 'RETURNED' && latest.PICComment ? '<p class="note-warn">' + esc(t('sub.pic_comment')) + '：' + esc(latest.PICComment) + '</p>' : '') +
           (latest ? '<div class="ver-row"><span><strong>v' + esc(latest.Version) + '</strong> · ' + esc(latest.FileName) + ' · ' + esc(fmtSize(latest.SizeBytes)) + ' · ' + esc(shortTime(latest.UploadedAt)) + '</span>' +
-            '<button class="btn btn-secondary btn-sm" data-act="sub-dl" data-id="' + esc(latest.SubmissionID) + '">' + esc(t('common.download')) + '</button></div>' : '') + hist +
+            '<button class="btn btn-secondary btn-sm" data-act="sub-dl" data-id="' + esc(latest.SubmissionID) + '">' + esc(t('common.download')) + '</button></div>' +
+            (latest.Note ? '<div class="sub-note">' + esc(t('sub.note')) + '：' + esc(latest.Note) + '</div>' : '') : '') + hist +
           '<form class="upload-row" data-form="sub-up" data-item="' + esc(it.ItemID) + '" data-max="' + esc(it.MaxSizeMB) + '">' +
+            '<textarea name="Note" rows="2" maxlength="1000" class="sub-note-in" placeholder="' + esc(t('sub.note_ph')) + '"></textarea>' +
             '<input type="file" name="File" accept=".' + it.Ext.join(',.') + '">' +
             '<button class="btn btn-sm" type="submit">' + esc(latest ? t('sub.reupload') : t('sub.upload')) + '</button>' +
             '<span class="small muted">' + esc(t('sub.limit', { mb: it.MaxSizeMB, ext: it.Ext.join(', ') })) + '</span>' +
@@ -2566,6 +2737,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     setBusy(btn, true);
     bar.hidden = false;
     var payload = { ItemID: form.dataset.item };
+    var noteEl = form.querySelector('[name=Note]');
+    if (noteEl && noteEl.value.trim()) payload.Note = noteEl.value.trim();
     Object.keys(extra || {}).forEach(function (k) { payload[k] = extra[k]; });
     uploadChunked(file, payload, function (p) { bar.firstChild.style.width = Math.round(p * 100) + '%'; }).then(function (r) {
       toast(t('sub.uploaded', { v: r.version }), 'ok');
@@ -2604,7 +2777,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
   function drawSubItems() {
     var d = S.sub.items;
     var rows = d.items.map(function (it) {
-      return '<tr><td class="small muted">' + esc(it.SortOrder) + '</td><td class="cell-wide" title="' + esc(itemName(it)) + '"><strong>' + esc(itemName(it)) + '</strong>' +
+      return '<tr><td class="cell-wide" title="' + esc(itemName(it)) + '"><strong>' + esc(itemName(it)) + '</strong>' +
         (it.Required ? ' <span class="badge danger">' + esc(t('sub.required')) + '</span>' : '') + (it.ReviewerVisible ? ' <span class="badge blue">' + esc(t('sub.reviewer_visible_short')) + '</span>' : '') + '</td>' +
         '<td>' + esc(t('stage.' + it.Stage)) + '</td><td class="small">' + esc(it.DueAt || '') + '</td><td class="small">' + esc(applyToLabel(it.ApplyTo)) + '</td>' +
         '<td class="small muted">' + esc(it.MaxSizeMB) + ' MB</td><td><div class="actions">' +
@@ -2613,14 +2786,14 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     }).join('');
     $('#sb-tab').innerHTML = '<div class="card"><div class="page-head" style="margin-bottom:8px"><span class="hint">' + esc(t('sub.items_hint', { y: d.year })) + '</span>' +
       '<button class="btn btn-sm" data-act="item-new">+ ' + esc(t('sub.add_item')) + '</button></div>' +
-      (rows ? '<div class="table-wrap"><table class="tbl"><thead><tr>' + ['rv.order', 'sub.name', 'sub.stage', 'sub.due', 'sub.apply_to', 'sub.max', 'acc.col.actions']
+      (rows ? '<div class="table-wrap"><table class="tbl"><thead><tr>' + ['sub.name', 'sub.stage', 'sub.due', 'sub.apply_to', 'sub.max', 'acc.col.actions']
         .map(function (k) { return '<th>' + esc(t(k)) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' :
         '<div class="empty">' + esc(t('sub.no_items')) + '</div>') + '</div>';
   }
 
   function openItemModal(it) {
     var d = S.sub.items;
-    it = it || { Stage: 'DOC_REVIEW', ApplyTo: 'ALL', SortOrder: d.items.length + 1, Required: true };
+    it = it || { Stage: 'DOC_REVIEW', ApplyTo: 'ALL', Required: true };
     var custom = String(it.ApplyTo || '').indexOf('CUSTOM:') === 0 ? it.ApplyTo.slice(7).split(',') : [];
     var applyBase = custom.length || String(it.ApplyTo || '').indexOf('CUSTOM') === 0 ? 'CUSTOM' : (it.ApplyTo || 'ALL');
     var body = '<form data-form="item" id="item-form"><input type="hidden" name="ItemID" value="' + esc(it.ItemID || '') + '"><input type="hidden" name="ProgramYear" value="' + esc(d.year) + '">' +
@@ -2637,7 +2810,6 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
         '<div class="field wide" id="item-custom"' + (applyBase === 'CUSTOM' ? '' : ' hidden') + '><label>' + esc(t('sub.apply.CUSTOM')) + '</label>' +
           itemChipsHtml(d.startups, custom) + '</div>' +
         '<div class="field wide"><label>' + esc(t('sub.types')) + '</label><input type="text" name="AllowedTypes" value="' + esc(it.AllowedTypes || '') + '" placeholder="pdf, pptx"><span class="hint">' + esc(t('sub.types_hint')) + '</span></div>' +
-        '<div class="field"><label>' + esc(t('rv.order')) + '</label><input type="text" inputmode="numeric" name="SortOrder" value="' + esc(it.SortOrder || '') + '"></div>' +
         '<div class="field"><label>' + esc(t('sub.remind')) + '</label><input type="text" name="RemindDays" value="' + esc(it.RemindDays === 'OFF' ? t('sub.remind_off') : (it.RemindDays || '')) + '" placeholder="' + esc(d.remindDays || '7,3,1') + '">' +
           '<span class="hint">' + esc(t('sub.remind_hint')) + '</span></div>' +
         '<div class="field"><label class="check"><input type="checkbox" name="Required"' + (it.Required ? ' checked' : '') + '>' + esc(t('sub.required')) + '</label>' +
@@ -2828,6 +3000,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
         return '<div class="rv-block"><div class="page-head" style="margin-bottom:6px"><span><strong>v' + esc(v.Version) + '</strong> · ' + esc(v.FileName) + ' · ' + esc(fmtSize(v.SizeBytes)) +
           '<span class="small muted"> · ' + esc(v.UploadedBy) + ' ' + esc(shortTime(v.UploadedAt)) + '</span></span>' +
           '<button class="btn btn-secondary btn-sm" data-act="sub-dl" data-id="' + esc(v.SubmissionID) + '">' + esc(t('common.download')) + '</button></div>' +
+          (v.Note ? '<div class="sub-note">' + esc(t('sub.note')) + '：' + esc(v.Note) + '</div>' : '') +
           (i === 0 ? '<form class="toolbar" data-form="sub-check" data-id="' + esc(v.SubmissionID) + '" style="margin:0"><select name="CheckStatus">' + ['PENDING', 'APPROVED', 'RETURNED'].map(function (c) {
               return '<option value="' + c + '"' + (v.CheckStatus === c ? ' selected' : '') + '>' + esc(t('sub.st.' + c)) + '</option>'; }).join('') + '</select>' +
             '<input type="text" name="PICComment" value="' + esc(v.PICComment || '') + '" placeholder="' + esc(t('sub.pic_comment')) + '" style="flex:1;min-width:200px">' +
@@ -2836,6 +3009,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
             : '<div class="small muted">' + subBadge(v.CheckStatus) + (v.PICComment ? ' ' + esc(v.PICComment) : '') + '</div>') + '</div>';
       }).join('') || '<div class="empty">' + esc(t('sub.st.MISSING')) + '</div>';
       var up = '<form class="upload-row" data-form="sub-up-pic" data-item="' + esc(it.ItemID) + '" data-sid="' + esc(d.startup.StartupID) + '" data-max="' + esc(it.MaxSizeMB) + '">' +
+        '<textarea name="Note" rows="2" maxlength="1000" class="sub-note-in" placeholder="' + esc(t('sub.note_ph')) + '"></textarea>' +
         '<span class="small">' + esc(t('sub.upload_for')) + '</span><input type="file" name="File"><button class="btn btn-secondary btn-sm" type="submit">' + esc(t('sub.upload')) + '</button>' +
         '<div class="progress" hidden><div></div></div><div class="form-msg err"></div></form>';
       openModal(d.startup.Name + '：' + itemName(it), list + up, '<button class="btn" data-act="sub-cell-close">' + esc(t('common.close')) + '</button>', 'lg');
@@ -3978,6 +4152,14 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
   var ACTS = {
     'lang': function () { toggleLang(); },
     'logout': function () { logout(); },
+    'notif-toggle': function () {
+      var p = $('#notif-panel'); if (!p) return;
+      p.hidden = !p.hidden;
+      if (!p.hidden) { drawNotifPanel(); notifLoad(false); }
+    },
+    'notif-open': function (el) { notifOpen(el.dataset.id); },
+    'notif-readall': function () { api('notif.read', { ids: [] }).then(function (d) { notifApply(d, true); drawNotifPanel(); }).catch(function (e) { toast(errMsg(e), 'err'); }); },
+    'notif-perm': function () { notifRequestPerm(function () { drawNotifPanel(); if (S.view === 'settings') renderView(); }); },
     'nav': function (el) { S.view = el.dataset.view; S.stuDetail = null; S.rvOpen = null; renderShell(); },
     'modal-close': function () { closeModal(); evRefreshIfDirty(); },
     'ev-ics': function () {
@@ -4040,6 +4222,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
       copyText(v.textContent).then(function () { el.textContent = t('acc.copied'); });
     },
     'go-apply': function () { S.publicView = 'apply'; render(); },
+    'forgot': function () { var id = $('#lg-id'); S.forgotPrefill = id ? id.value : ''; S.publicView = 'forgot'; render(); },
+    'back-login': function () { S.publicView = ''; S.resetToken = ''; render(); },
     'go-login': function () { S.publicView = ''; render(); },
     'rv-tab': function (el) { S.rv.tab = el.dataset.tab; drawReviews(); pushNav(); },
     'sb-tab': function (el) { S.sub.tab = el.dataset.tab; drawSubPage(); pushNav(); },
@@ -4340,6 +4524,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 
   var FORMS = {
     'login': submitLogin,
+    'forgot': submitForgot,
+    'reset': submitReset,
     'pwd': submitPwd,
     'profile': submitProfile,
     'acc': function () { var b = document.querySelector('[data-act="acc-save"]'); if (b) saveAccount(b); },
@@ -4376,6 +4562,8 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     if (pop && !pop.contains(e.target) && !e.target.closest('[data-act="mm-pop"]')) mmPopClose();
     var cell = e.target.closest && e.target.closest('td.mm-cell');
     if (cell && e.target.tagName !== 'INPUT') { var cb = cell.querySelector('.mm-chk'); if (cb) { cb.checked = !cb.checked; mmToggle(cb); } return; }
+    var np = $('#notif-panel');
+    if (np && !np.hidden && !e.target.closest('.notif-wrap')) np.hidden = true;
     var el = e.target.closest('[data-act]');
     if (!el) return;
     var fn = ACTS[el.dataset.act];
@@ -4420,6 +4608,15 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 
   document.addEventListener('change', function (e) {
     if (e.target && e.target.dataset && e.target.dataset.rf && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT')) rfInput(e.target);
+    if (e.target && e.target.id === 'set-notify-email') {
+      var me = S.me, cb = e.target;
+      api('me.update', { DisplayNameZh: me.DisplayNameZh, DisplayNameEn: me.DisplayNameEn, DefaultLang: me.DefaultLang, NotifyEmail: cb.checked })
+        .then(function (m) { S.me = m; toast(t('acc.saved'), 'ok'); }).catch(function (err) { cb.checked = !cb.checked; toast(errMsg(err), 'err'); });
+    }
+    if (e.target && e.target.dataset && e.target.dataset.rfAdd !== undefined && e.target.value && S.rf) {
+      S.rf.form.sections[Number(e.target.dataset.rfAdd)].items.push({ f: e.target.value, req: false, hidden: false, label: {}, help: {} });
+      rfTouch(true);
+    }
     if (e.target && e.target.closest && e.target.closest('#regset-form') && S.rf && (e.target.name === 'openAt' || e.target.name === 'closeAt')) { S.rf[e.target.name] = e.target.value; S.rf.dirty = true; }
     if (e.target && e.target.dataset && e.target.dataset.toggle) { var tg = $(e.target.dataset.toggle); if (tg) tg.hidden = !e.target.checked; }
     if (e.target && e.target.classList && e.target.classList.contains('dt-native')) dtFromNative(e.target);
