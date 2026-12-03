@@ -443,6 +443,13 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 .notif-t{font-size:13.5px}.notif-b{font-size:12.5px;color:var(--muted,#667085)}.notif-at{font-size:11.5px;color:var(--muted,#98a2b3)}
 .notif-empty{padding:24px 14px;text-align:center;color:var(--muted,#667085);font-size:13px}
 .notif-foot{padding:10px 14px;border-top:1px solid var(--line);text-align:center}
+.sub-click{cursor:pointer}.tbl td.sub-click:hover,.tbl th.sub-click:hover{background:#eef4ff}
+.link-like{color:var(--accent)}.sub-click:hover .link-like{text-decoration:underline}
+.note-dot{color:var(--muted,#98a2b3);font-size:12px}
+.row-click{cursor:pointer}.row-click:hover td{background:#f5f8fc}
+.note-cell{max-width:280px;white-space:pre-wrap;word-break:break-word}
+.sub-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.sub-sum .sep{width:10px}
+.set-sub{margin:10px 0 4px;padding:10px 12px;background:#f7f9fc;border-radius:8px}.set-sub .check{display:flex;margin:4px 0}
 </style>
 
   </head>
@@ -1066,7 +1073,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
           Notification.permission === 'granted' ? t('notif.on') : Notification.permission === 'denied' ? t('notif.blocked') : t('notif.off')) + '</strong></div>' +
         (window.Notification && Notification.permission === 'default' ? '<button class="btn btn-secondary btn-sm" style="margin:6px 0 10px" data-act="notif-perm">' + esc(t('notif.enable_browser')) + '</button>' : '') +
         (window.Notification && Notification.permission === 'denied' ? '<p class="hint">' + esc(t('notif.blocked_hint')) + '</p>' : '') +
-        '<label class="check" style="margin-top:10px"><input type="checkbox" id="set-notify-email"' + (me.NotifyEmail ? ' checked' : '') + '>' + esc(t('notif.email_digest')) + '</label>' +
+        (me.Role === 'PIC' ? '<div class="set-sub"><strong>' + esc(t('notif.pic_reminders')) + '</strong><p class="hint" style="margin:2px 0 6px">' + esc(t('notif.pic_reminders_hint')) + '</p>' +
+          '<label class="check"><input type="checkbox" data-me-flag="NotifyReminders"' + (me.NotifyReminders ? ' checked' : '') + '>' + esc(t('notif.pic_ev')) + '</label>' +
+          '<label class="check"><input type="checkbox" data-me-flag="RemindCc"' + (me.RemindCc ? ' checked' : '') + '>' + esc(t('notif.pic_cc')) + '</label></div>' : '') +
+        '<label class="check" style="margin-top:10px"><input type="checkbox" data-me-flag="NotifyEmail"' + (me.NotifyEmail ? ' checked' : '') + '>' + esc(t('notif.email_digest')) + '</label>' +
         '<p class="hint">' + esc(t('notif.email_hint')) + '</p>' +
       '</div>' +
     '</div>';
@@ -1685,9 +1695,9 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     S.mailMode = m.mode;
     box.innerHTML = '<form class="card" id="mail-form" data-form="mail"><h3>' + esc(t('mail.title')) + '</h3>' +
       '<p class="hint">' + esc(t('mail.desc', { owner: m.owner })) + '</p><div class="grid-2">' +
-      '<div class="field"><label>' + esc(t('mail.mode')) + '</label><select name="mode">' + ['test', 'live', 'off'].map(function (x) {
+      '<div class="field"><label>' + esc(t('mail.mode')) + '</label><select name="mode"' + (S.me.IsAdmin ? '' : ' disabled') + '>' + ['test', 'live', 'off'].map(function (x) {
         return '<option value="' + x + '"' + (m.mode === x ? ' selected' : '') + '>' + esc(t('mail.mode.' + x)) + '</option>'; }).join('') + '</select>' +
-        '<span class="hint">' + esc(t('mail.mode_hint')) + '</span></div>' +
+        '<span class="hint">' + esc(t(S.me.IsAdmin ? 'mail.mode_hint' : 'mail.mode_admin_only')) + '</span></div>' +
       '<div class="field"><label>' + esc(t('mail.test_to')) + '</label><input type="email" name="testTo" value="' + esc(m.testTo) + '"></div>' +
       '<div class="field"><label>' + esc(t('mail.remind_days')) + '</label><input type="text" name="remindDays" value="' + esc(m.remindDays) + '" placeholder="7,3,1">' +
         '<span class="hint">' + esc(t('mail.remind_hint')) + '</span></div></div>' +
@@ -1698,6 +1708,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 
   function saveMailSettings(btn) {
     var f = formData($('#mail-form'));
+    if (!S.me.IsAdmin) f.mode = S.mailMode;
     if (f.mode === 'live' && S.mailMode !== 'live' && !btn.dataset.ok) {
       confirmModal(t('mail.mode.live'), t('mail.live_confirm'), t('common.save'), true, function (b2) { closeModal(); btn.dataset.ok = '1'; saveMailSettings(btn); });
       return;
@@ -2716,13 +2727,28 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
             '<button class="btn btn-secondary btn-sm" data-act="sub-dl" data-id="' + esc(latest.SubmissionID) + '">' + esc(t('common.download')) + '</button></div>' +
             (latest.Note ? '<div class="sub-note">' + esc(t('sub.note')) + '：' + esc(latest.Note) + '</div>' : '') : '') + hist +
           '<form class="upload-row" data-form="sub-up" data-item="' + esc(it.ItemID) + '" data-max="' + esc(it.MaxSizeMB) + '">' +
-            '<textarea name="Note" rows="2" maxlength="1000" class="sub-note-in" placeholder="' + esc(t('sub.note_ph')) + '"></textarea>' +
+            '<textarea name="Note" rows="2" maxlength="1000" class="sub-note-in" placeholder="' + esc(t('sub.note_ph')) + '">' + esc(latest && latest.Note ? latest.Note : '') + '</textarea>' +
             '<input type="file" name="File" accept=".' + it.Ext.join(',.') + '">' +
             '<button class="btn btn-sm" type="submit">' + esc(latest ? t('sub.reupload') : t('sub.upload')) + '</button>' +
+            (latest ? '<button class="btn btn-secondary btn-sm" type="button" data-act="sub-note-save">' + esc(t('sub.save_note')) + '</button>' : '') +
             '<span class="small muted">' + esc(t('sub.limit', { mb: it.MaxSizeMB, ext: it.Ext.join(', ') })) + '</span>' +
             '<div class="progress" hidden><div></div></div><div class="form-msg err"></div></form></div>';
       }).join('');
     }).catch(function (e) { $('#ms-body').innerHTML = '<div class="card">' + esc(errMsg(e)) + '</div>'; });
+  }
+
+  /** 只更新檔案說明 */
+  function saveSubNote(form) {
+    var btn = form.querySelector('[data-act="sub-note-save"]'), msg = form.querySelector('.form-msg');
+    var payload = { ItemID: form.dataset.item, Note: form.querySelector('[name=Note]').value };
+    if (form.dataset.sid) payload.StartupID = form.dataset.sid;
+    msg.textContent = '';
+    setBusy(btn, true);
+    api('sub.noteSave', payload).then(function () {
+      setBusy(btn, false); toast(t('sub.note_saved'), 'ok');
+      if (form.dataset.form === 'sub-up-pic') { S.sub.dirty = true; openSubCell(form.dataset.sid, form.dataset.item); }
+      else viewMySubmissions($('#main'));
+    }).catch(function (e) { setBusy(btn, false); msg.textContent = errMsg(e); });
   }
 
   function submitUpload(form, extra, after) {
@@ -2731,7 +2757,11 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     var msg = form.querySelector('.form-msg');
     var bar = form.querySelector('.progress');
     msg.textContent = '';
-    if (!file) { msg.textContent = t('err.ERR_REQUIRED') + '：' + t('att.file'); return; }
+    if (!file) {
+      var nEl = form.querySelector('[name=Note]');
+      if (nEl && form.querySelector('[data-act="sub-note-save"]')) return saveSubNote(form);
+      msg.textContent = nEl && nEl.value.trim() ? t('sub.note_need_file') : t('err.ERR_REQUIRED') + '：' + t('att.file'); return;
+    }
     if (file.size > Number(form.dataset.max) * 1048576) { msg.textContent = t('err.ERR_FILE_SIZE'); return; }
     var btn = form.querySelector('button[type=submit]');
     setBusy(btn, true);
@@ -2777,7 +2807,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
   function drawSubItems() {
     var d = S.sub.items;
     var rows = d.items.map(function (it) {
-      return '<tr><td class="cell-wide" title="' + esc(itemName(it)) + '"><strong>' + esc(itemName(it)) + '</strong>' +
+      return '<tr><td class="cell-wide sub-click" data-act="sub-item-view" data-id="' + esc(it.ItemID) + '" title="' + esc(t('sub.view_item')) + '"><strong class="link-like">' + esc(itemName(it)) + '</strong>' +
         (it.Required ? ' <span class="badge danger">' + esc(t('sub.required')) + '</span>' : '') + (it.ReviewerVisible ? ' <span class="badge blue">' + esc(t('sub.reviewer_visible_short')) + '</span>' : '') + '</td>' +
         '<td>' + esc(t('stage.' + it.Stage)) + '</td><td class="small">' + esc(it.DueAt || '') + '</td><td class="small">' + esc(applyToLabel(it.ApplyTo)) + '</td>' +
         '<td class="small muted">' + esc(it.MaxSizeMB) + ' MB</td><td><div class="actions">' +
@@ -2892,16 +2922,16 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
     if (!box || !d) return;
     if (!d.items.length) { box.innerHTML = '<div class="card empty">' + esc(t('sub.no_items')) + '</div>'; return; }
     var rows = d.rows.filter(function (r) { return !S.sub.missingOnly || r.missing > 0; }).map(function (r) {
-      return '<tr><td class="cell-wide" title="' + esc(r.Name) + '"><strong>' + esc(r.Name) + '</strong></td><td>' + resultBadge(r.Result) + '</td>' +
+      return '<tr><td class="cell-wide sub-click" data-act="sub-stu" data-sid="' + esc(r.StartupID) + '" title="' + esc(t('sub.view_startup')) + '"><strong class="link-like">' + esc(r.Name) + '</strong></td><td>' + resultBadge(r.Result) + '</td>' +
         '<td class="num">' + (r.missing ? '<span class="badge danger">' + esc(r.missing) + '</span>' : '') + '</td>' +
         r.cells.map(function (c, i) {
           if (c.st === 'NA') return '<td class="muted small">-</td>';
-          return '<td><button class="cell-btn" data-act="sub-cell" data-sid="' + esc(r.StartupID) + '" data-item="' + esc(d.items[i].ItemID) + '">' + subBadge(c.st) +
-            (c.ver ? ' <span class="small muted">v' + esc(c.ver) + '</span>' : '') + '</button></td>';
+          return '<td class="sub-click" data-act="sub-cell" data-sid="' + esc(r.StartupID) + '" data-item="' + esc(d.items[i].ItemID) + '">' + subBadge(c.st) +
+            (c.ver ? ' <span class="small muted">v' + esc(c.ver) + '</span>' : '') + (c.note ? ' <span class="note-dot" title="' + esc(c.note) + '">&#9998;</span>' : '') + '</td>';
         }).join('') + '</tr>';
     }).join('');
     box.innerHTML = '<div class="card"><div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(t('rv.col.name')) + '</th><th>' + esc(t('res.title')) + '</th><th>' + esc(t('sub.missing')) + '</th>' +
-      d.items.map(function (it) { return '<th title="' + esc(itemName(it)) + '" class="th-item">' + esc(itemName(it)) + (it.Required ? ' *' : '') + '</th>'; }).join('') +
+      d.items.map(function (it) { return '<th title="' + esc(t('sub.view_item')) + '" class="th-item sub-click" data-act="sub-item-view" data-id="' + esc(it.ItemID) + '"><span class="link-like">' + esc(itemName(it)) + '</span>' + (it.Required ? ' *' : '') + '</th>'; }).join('') +
       '</tr></thead><tbody>' + (rows || '<tr><td colspan="' + (3 + d.items.length) + '" class="empty">' + esc(t('common.empty')) + '</td></tr>') + '</tbody></table></div></div>';
   }
 
@@ -2992,6 +3022,40 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
   function waRow(sid) { return S.sub.data.rows.filter(function (x) { return x.StartupID === sid; })[0]; }
   function waCurrent(sid) { var r = waRow(sid); return S.wa.msg[sid] !== undefined ? S.wa.msg[sid] : (r ? waText(r) : ''); }
 
+  /** 繳交狀況列表（某一新創的所有項目，或某一項目的所有新創） */
+  function subStatusTable(list, firstCol) {
+    return '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(t(firstCol)) + '</th><th>' + esc(t('sub.due')) + '</th><th>' + esc(t('sub.status')) + '</th><th>' + esc(t('sub.uploaded_at')) + '</th><th>' + esc(t('sub.note')) + '</th></tr></thead><tbody>' +
+      list.map(function (x) {
+        return '<tr class="row-click" data-act="sub-cell" data-sid="' + esc(x.sid) + '" data-item="' + esc(x.item) + '" data-back="' + esc(x.back) + '">' +
+          '<td><strong>' + esc(x.label) + '</strong></td><td class="small">' + esc(x.due || '') + '</td>' +
+          '<td>' + (x.c.st === 'NA' ? '<span class="muted small">' + esc(t('sub.na')) + '</span>' : subBadge(x.c.st) + (x.c.ver ? ' <span class="small muted">v' + esc(x.c.ver) + '</span>' : '')) + '</td>' +
+          '<td class="small muted">' + esc(x.c.at || '') + '</td><td class="small note-cell">' + esc(x.c.note || '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function openSubStartup(sid) {
+    var d = S.sub.data; if (!d) return;
+    var r = d.rows.filter(function (x) { return x.StartupID === sid; })[0]; if (!r) return;
+    var list = d.items.map(function (it, i) { return { sid: sid, item: it.ItemID, label: itemName(it), due: it.DueAt, c: r.cells[i], back: 'stu:' + sid }; })
+      .filter(function (x) { return x.c.st !== 'NA'; });
+    openModal(r.Name + '：' + t('sub.all_items'), '<p class="hint">' + esc(t('sub.click_row')) + '</p>' + subStatusTable(list, 'sub.name'),
+      '<button class="btn" data-act="modal-close">' + esc(t('common.close')) + '</button>', 'lg');
+  }
+  function openSubItem(itemId) {
+    var show = function (d) {
+      var i = -1; d.items.forEach(function (it, k) { if (it.ItemID === itemId) i = k; });
+      if (i < 0) { toast(t('sub.item_no_startups'), 'err'); return; }
+      var it = d.items[i], rows = d.rows.filter(function (r) { return r.cells[i].st !== 'NA'; });
+      var cnt = {}; rows.forEach(function (r) { cnt[r.cells[i].st] = (cnt[r.cells[i].st] || 0) + 1; });
+      var sum = '<div class="sub-sum">' + ['APPROVED', 'PENDING', 'RETURNED', 'MISSING', 'OVERDUE'].filter(function (k) { return cnt[k]; }).map(function (k) {
+        return subBadge(k) + ' <strong>' + cnt[k] + '</strong>'; }).join('<span class="sep"></span>') + '<span class="muted small">' + esc(t('sub.total_n', { n: rows.length })) + '</span></div>';
+      var list = rows.map(function (r) { return { sid: r.StartupID, item: itemId, label: r.Name, due: it.DueAt, c: r.cells[i], back: 'item:' + itemId }; });
+      openModal(itemName(it), sum + (list.length ? '<p class="hint">' + esc(t('sub.click_row')) + '</p>' + subStatusTable(list, 'rv.col.name') : '<div class="empty">' + esc(t('sub.item_no_startups')) + '</div>'),
+        '<button class="btn" data-act="modal-close">' + esc(t('common.close')) + '</button>', 'lg');
+    };
+    if (S.sub.data && S.sub.data.year === S.sub.year && !S.sub.dirty) return show(S.sub.data);
+    api('sub.overview', { year: S.sub.year }).then(function (d) { S.sub.data = d; S.sub.dirty = false; show(d); }).catch(function (e) { toast(errMsg(e), 'err'); });
+  }
+
   function openSubCell(sid, itemId) {
     api('sub.detail', { StartupID: sid, ItemID: itemId }).then(function (d) {
       S.sub.cell = d;
@@ -3009,8 +3073,9 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
             : '<div class="small muted">' + subBadge(v.CheckStatus) + (v.PICComment ? ' ' + esc(v.PICComment) : '') + '</div>') + '</div>';
       }).join('') || '<div class="empty">' + esc(t('sub.st.MISSING')) + '</div>';
       var up = '<form class="upload-row" data-form="sub-up-pic" data-item="' + esc(it.ItemID) + '" data-sid="' + esc(d.startup.StartupID) + '" data-max="' + esc(it.MaxSizeMB) + '">' +
-        '<textarea name="Note" rows="2" maxlength="1000" class="sub-note-in" placeholder="' + esc(t('sub.note_ph')) + '"></textarea>' +
+        '<textarea name="Note" rows="2" maxlength="1000" class="sub-note-in" placeholder="' + esc(t('sub.note_ph')) + '">' + esc(d.versions[0] && d.versions[0].Note ? d.versions[0].Note : '') + '</textarea>' +
         '<span class="small">' + esc(t('sub.upload_for')) + '</span><input type="file" name="File"><button class="btn btn-secondary btn-sm" type="submit">' + esc(t('sub.upload')) + '</button>' +
+        (d.versions.length ? '<button class="btn btn-secondary btn-sm" type="button" data-act="sub-note-save">' + esc(t('sub.save_note')) + '</button>' : '') +
         '<div class="progress" hidden><div></div></div><div class="form-msg err"></div></form>';
       openModal(d.startup.Name + '：' + itemName(it), list + up, '<button class="btn" data-act="sub-cell-close">' + esc(t('common.close')) + '</button>', 'lg');
     }).catch(function (e) { toast(errMsg(e), 'err'); });
@@ -4362,7 +4427,7 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
           .catch(function (e) { closeModal(); toast(errMsg(e), 'err'); });
       });
     },
-    'sub-cell': function (el) { openSubCell(el.dataset.sid, el.dataset.item); },
+    'sub-cell': function (el) { S.sub.back = el.dataset.back || ''; openSubCell(el.dataset.sid, el.dataset.item); },
     'set-tab': function (el) { S.setTab = el.dataset.tab; renderView(); },
     'wa-open': function () { S.wa = { msg: {} }; openWaModal(); },
     'wa-toggle': function (el) { S.wa.open = S.wa.open === el.dataset.sid ? '' : el.dataset.sid; openWaModal(); },
@@ -4387,7 +4452,24 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
       api('sub.waGroupSave', { url: $('#wa-group').value }).then(function (r) { S.sub.data.waGroup = r.waGroup; toast(t('acc.saved'), 'ok'); openWaModal(); })
         .catch(function (e) { setBusy(el, false); $('#wa-msg').textContent = errMsg(e); });
     },
-    'sub-cell-close': function () { closeModal(); if (S.sub.dirty) { S.sub.dirty = false; loadSubOverview(); } },
+    'sub-cell-close': function () {
+      closeModal();
+      var back = S.sub.back; S.sub.back = '';
+      var after = function () {
+        if (!back) return;
+        if (back.indexOf('stu:') === 0) openSubStartup(back.slice(4)); else openSubItem(back.slice(5));
+      };
+      if (S.sub.dirty) {
+        api('sub.overview', { year: S.sub.year }).then(function (d) {
+          S.sub.data = d; S.sub.dirty = false;
+          if (S.sub.tab === 'overview') drawSubOverview();
+          after();
+        }).catch(function () {});
+      } else after();
+    },
+    'sub-note-save': function (el) { saveSubNote(el.closest('form')); },
+    'sub-stu': function (el) { openSubStartup(el.dataset.sid); },
+    'sub-item-view': function (el) { openSubItem(el.dataset.id); },
     'crit-new': function (el) { openCritModal(el.dataset.round, null); },
     'crit-edit': function (el) { openCritModal(el.dataset.round, roundCfg(el.dataset.round).criteria.filter(function (c) { return c.CriterionID === el.dataset.id; })[0]); },
     'crit-save': function (el) { saveCrit(el); },
@@ -4608,9 +4690,10 @@ tr.clickable{cursor:pointer}tr.clickable:hover td{background:#fafcff}
 
   document.addEventListener('change', function (e) {
     if (e.target && e.target.dataset && e.target.dataset.rf && (e.target.type === 'checkbox' || e.target.tagName === 'SELECT')) rfInput(e.target);
-    if (e.target && e.target.id === 'set-notify-email') {
-      var me = S.me, cb = e.target;
-      api('me.update', { DisplayNameZh: me.DisplayNameZh, DisplayNameEn: me.DisplayNameEn, DefaultLang: me.DefaultLang, NotifyEmail: cb.checked })
+    if (e.target && e.target.dataset && e.target.dataset.meFlag) {
+      var me = S.me, cb = e.target, upd = { DisplayNameZh: me.DisplayNameZh, DisplayNameEn: me.DisplayNameEn, DefaultLang: me.DefaultLang };
+      upd[cb.dataset.meFlag] = cb.checked;
+      api('me.update', upd)
         .then(function (m) { S.me = m; toast(t('acc.saved'), 'ok'); }).catch(function (err) { cb.checked = !cb.checked; toast(errMsg(err), 'err'); });
     }
     if (e.target && e.target.dataset && e.target.dataset.rfAdd !== undefined && e.target.value && S.rf) {
