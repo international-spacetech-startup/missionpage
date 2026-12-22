@@ -546,6 +546,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 .hist li:last-child{border-bottom:0}
 .hist li.from-user{background:#fbf7ec}
 .ro{padding:9px 0;min-height:38px}
+.form-sec{grid-column:1 / -1;margin:10px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line);font-weight:700;font-size:13px;color:var(--muted)}
 .pre{white-space:pre-wrap;word-break:break-word}
 </style>
 
@@ -601,7 +602,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
   }
 
   /* 合作協議、需求紀錄的預設文字（I18n 分頁沒有時使用） */
-  var AGR_FALLBACK = {"nav.agreements": {"zh": "合作協議", "en": "Agreements"}, "nav.requests": {"zh": "需求紀錄", "en": "Requests"}, "agr.stages": {"zh": "階段設定", "en": "Stages"}, "agr.export": {"zh": "匯出 CSV", "en": "Export CSV"}, "agr.add": {"zh": "新增合作協議", "en": "New agreement"}, "agr.edit": {"zh": "編輯合作協議", "en": "Edit agreement"}, "agr.desc": {"zh": "追蹤與用戶或其他單位簽訂合作備忘錄（MOU）或其他協議的進度。點選上方階段可篩選，變更階段時會自動記錄歷程。", "en": "Track memoranda of understanding (MOUs) and other agreements. Click a stage above to filter; stage changes are logged automatically."}, "agr.search": {"zh": "搜尋對象、名稱或簽約單位", "en": "Search party, title or counterpart"}, "agr.all_stages": {"zh": "全部階段", "en": "All stages"}, "agr.all_owners": {"zh": "全部負責人員", "en": "All owners"}, "agr.mine": {"zh": "只看我負責的", "en": "Mine only"}, "agr.soon": {"zh": "60 天內到期", "en": "Expiring in 60 days"}, "agr.count": {"zh": "顯示 {{n}} 筆，共 {{m}} 筆", "en": "Showing {{n}} of {{m}}"}, "agr.none": {"zh": "尚無合作協議，請按「新增合作協議」建立第一筆。", "en": "No agreements yet. Click New agreement to add one."}, "agr.no_match": {"zh": "沒有符合條件的資料", "en": "No matching records"}, "agr.expired": {"zh": "已到期", "en": "Expired"}, "agr.expire_in": {"zh": "{{n}} 天後到期", "en": "Expires in {{n}} days"}, "agr.external": {"zh": "非計畫用戶", "en": "Not a participant"}, "agr.doc": {"zh": "文件", "en": "Document"}, "agr.pick_party": {"zh": "請選擇", "en": "Select"}, "agr.party_other": {"zh": "其他單位（手動輸入）", "en": "Other organization (type a name)"}, "agr.party_name": {"zh": "單位名稱", "en": "Organization name"}, "agr.title_ph": {"zh": "例如：合作備忘錄、保密協議", "en": "e.g. MOU, NDA"}, "agr.partner_ph": {"zh": "例如：簽約的大學、法人或企業", "en": "e.g. university, institute or company signing"}, "agr.no_owner": {"zh": "未指定", "en": "Unassigned"}, "agr.stage_note": {"zh": "本次進度說明", "en": "Progress note"}, "agr.stage_note_ph": {"zh": "會記錄於歷程，例如：已寄出草約", "en": "Saved to the history, e.g. draft sent"}, "agr.note": {"zh": "備註", "en": "Notes"}, "agr.doc_url": {"zh": "文件連結", "en": "Document link"}, "agr.history": {"zh": "歷程", "en": "History"}, "agr.need_party": {"zh": "請選擇對象或填寫單位名稱", "en": "Select a party or enter an organization name"}, "agr.need_title": {"zh": "請填寫名稱", "en": "Please enter a title"}, "agr.bad_url": {"zh": "文件連結須以 https:// 開頭", "en": "The document link must start with https://"}, "agr.stages_hint": {"zh": "可調整階段名稱與順序。勾選「完成」的階段代表協議已生效，會以綠色顯示。已使用中的階段請勿刪除。", "en": "Rename or reorder the stages. Stages marked Done mean the agreement is in effect and show in green. Do not delete stages that are in use."}, "agr.stage_done": {"zh": "完成", "en": "Done"}, "agr.stage_add": {"zh": "新增階段", "en": "Add stage"}, "agr.del_confirm": {"zh": "確定要刪除「{{name}}」嗎？", "en": "Delete \"{{name}}\"?"}, "agr.deleted": {"zh": "已刪除", "en": "Deleted"}, "agr.col.party": {"zh": "對象", "en": "Party"}, "agr.col.title": {"zh": "名稱", "en": "Title"}, "agr.col.partner": {"zh": "簽約單位", "en": "Counterpart"}, "agr.col.stage": {"zh": "階段", "en": "Stage"}, "agr.col.owner": {"zh": "負責人員", "en": "Owner"}, "agr.col.start": {"zh": "開始洽談日", "en": "Start date"}, "agr.col.signed": {"zh": "簽署日", "en": "Signed"}, "agr.col.expire": {"zh": "到期日", "en": "Expires"}, "ls.need_one": {"zh": "請至少保留一個項目", "en": "Keep at least one item"}, "req.cats": {"zh": "分類設定", "en": "Categories"}, "req.cats_hint": {"zh": "可調整需求分類的名稱與順序。已使用中的分類請勿刪除。", "en": "Rename or reorder request categories. Do not delete categories that are in use."}, "req.cat_add": {"zh": "新增分類", "en": "Add category"}, "req.add": {"zh": "新增需求", "en": "New request"}, "req.add_user": {"zh": "提出需求", "en": "Submit a request"}, "req.desc": {"zh": "集中記錄各用戶提出的需求與處理情形。用戶也可自行在網站提出需求，系統會通知負責的承辦人員。", "en": "Keep every request and its handling in one place. Participants can also submit requests on the site, and their coordinators are notified."}, "req.desc_user": {"zh": "有任何需要協助的事項，例如市場拓展、募資或場域測試，都可以在這裡提出，計畫團隊會回覆處理情形。", "en": "Tell us what you need help with, such as market access, fundraising or field testing. The program team will reply here."}, "req.search": {"zh": "搜尋編號、對象、標題或內容", "en": "Search ID, party, title or details"}, "req.all_cats": {"zh": "全部分類", "en": "All categories"}, "req.none": {"zh": "尚無需求紀錄", "en": "No requests yet"}, "req.none_user": {"zh": "您尚未提出需求", "en": "You have not submitted any requests"}, "req.handle": {"zh": "處理", "en": "Handle"}, "req.view": {"zh": "查看", "en": "View"}, "req.no_cat": {"zh": "未分類", "en": "Uncategorized"}, "req.title_ph": {"zh": "簡述需求，例如：希望媒合歐洲通路夥伴", "en": "Summarize the request, e.g. looking for distribution partners in Europe"}, "req.detail": {"zh": "詳細說明", "en": "Details"}, "req.detail_ph": {"zh": "背景、期望的協助方式與時程", "en": "Background, the help you need and timing"}, "req.reply": {"zh": "回覆", "en": "Reply"}, "req.reply_ph": {"zh": "用戶可看到此回覆", "en": "Visible to the participant"}, "req.no_reply": {"zh": "尚未回覆", "en": "No reply yet"}, "req.log": {"zh": "處理紀錄", "en": "Activity"}, "req.comment": {"zh": "新增留言", "en": "Add a comment"}, "req.comment_ph": {"zh": "留言會顯示在處理紀錄中", "en": "Shown in the activity log"}, "req.submit": {"zh": "送出", "en": "Submit"}, "req.need_party": {"zh": "請選擇用戶", "en": "Select a participant"}, "req.sent": {"zh": "已送出，計畫團隊會儘快回覆。", "en": "Submitted. The program team will reply soon."}, "req.del_confirm": {"zh": "確定要刪除「{{name}}」嗎？", "en": "Delete \"{{name}}\"?"}, "req.col.id": {"zh": "編號", "en": "ID"}, "req.col.party": {"zh": "用戶", "en": "Participant"}, "req.col.cat": {"zh": "分類", "en": "Category"}, "req.col.title": {"zh": "標題", "en": "Title"}, "req.col.status": {"zh": "狀態", "en": "Status"}, "req.col.created": {"zh": "提出時間", "en": "Submitted"}, "req.col.reply": {"zh": "回覆", "en": "Reply"}, "req.st.OPEN": {"zh": "待處理", "en": "Open"}, "req.st.IN_PROGRESS": {"zh": "處理中", "en": "In progress"}, "req.st.DONE": {"zh": "已完成", "en": "Done"}, "req.st.CLOSED": {"zh": "已結案", "en": "Closed"}, "agr.title": {"zh": "名稱", "en": "Title"}, "agr.company": {"zh": "單位名稱", "en": "Organization name"}, "req.title": {"zh": "標題", "en": "Title"}, "req.startup": {"zh": "用戶", "en": "Participant"}, "agr.col.updated": {"zh": "更新時間", "en": "Updated"}, "agr.col.actions": {"zh": "操作", "en": "Actions"}, "agr.saved": {"zh": "已儲存", "en": "Saved"}};
+  var AGR_FALLBACK = {"nav.agreements": {"zh": "合作協議", "en": "Agreements"}, "nav.requests": {"zh": "需求紀錄", "en": "Requests"}, "agr.stages": {"zh": "階段設定", "en": "Stages"}, "agr.export": {"zh": "匯出 CSV", "en": "Export CSV"}, "agr.add": {"zh": "新增合作協議", "en": "New agreement"}, "agr.edit": {"zh": "編輯合作協議", "en": "Edit agreement"}, "agr.desc": {"zh": "追蹤與各用戶簽訂合作備忘錄（MOU）或其他協議的進度。用戶也可登入後自行登記，系統會通知承辦人員。點選上方階段可篩選，變更階段時會自動記錄歷程。", "en": "Track memoranda of understanding (MOUs) and other agreements. Users can also register agreements themselves, and their coordinators are notified. Click a stage above to filter; stage changes are logged automatically."}, "agr.search": {"zh": "搜尋用戶、簽約單位、聯絡人或內容", "en": "Search party, partner, contact or content"}, "agr.all_stages": {"zh": "全部階段", "en": "All stages"}, "agr.all_owners": {"zh": "全部負責人員", "en": "All owners"}, "agr.mine": {"zh": "只看我負責的", "en": "Mine only"}, "agr.soon": {"zh": "60 天內到期", "en": "Expiring in 60 days"}, "agr.count": {"zh": "顯示 {{n}} 筆，共 {{m}} 筆", "en": "Showing {{n}} of {{m}}"}, "agr.none": {"zh": "尚無合作協議，請按「新增合作協議」建立第一筆。", "en": "No agreements yet. Click New agreement to add one."}, "agr.no_match": {"zh": "沒有符合條件的資料", "en": "No matching records"}, "agr.expired": {"zh": "已到期", "en": "Expired"}, "agr.expire_in": {"zh": "{{n}} 天後到期", "en": "Expires in {{n}} days"}, "agr.external": {"zh": "非計畫用戶", "en": "Not a participant"}, "agr.doc": {"zh": "文件", "en": "Document"}, "agr.pick_party": {"zh": "請選擇", "en": "Select"}, "agr.party_other": {"zh": "其他單位（手動輸入）", "en": "Other organization (type a name)"}, "agr.party_name": {"zh": "單位名稱", "en": "Organization name"}, "agr.title_ph": {"zh": "未填寫時以簽約單位名稱顯示，例如：合作備忘錄", "en": "Defaults to the partner name if left blank, e.g. MOU"}, "agr.partner_ph": {"zh": "例如：簽約的臺灣廠商或法人", "en": "e.g. the Taiwanese company or institute signing"}, "agr.no_owner": {"zh": "未指定", "en": "Unassigned"}, "agr.stage_note": {"zh": "本次進度說明", "en": "Progress note"}, "agr.stage_note_ph": {"zh": "會記錄於歷程，例如：已寄出草約", "en": "Saved to the history, e.g. draft sent"}, "agr.note": {"zh": "內部備註", "en": "Internal notes"}, "agr.doc_url": {"zh": "文件連結", "en": "Document link"}, "agr.history": {"zh": "歷程", "en": "History"}, "agr.need_party": {"zh": "請選擇對象或填寫單位名稱", "en": "Select a party or enter an organization name"}, "agr.need_title": {"zh": "請填寫名稱", "en": "Please enter a title"}, "agr.bad_url": {"zh": "文件連結須以 https:// 開頭", "en": "The document link must start with https://"}, "agr.stages_hint": {"zh": "可調整階段名稱與順序。勾選「完成」的階段代表協議已生效，會以綠色顯示。已使用中的階段請勿刪除。", "en": "Rename or reorder the stages. Stages marked Done mean the agreement is in effect and show in green. Do not delete stages that are in use."}, "agr.stage_done": {"zh": "完成", "en": "Done"}, "agr.stage_add": {"zh": "新增階段", "en": "Add stage"}, "agr.del_confirm": {"zh": "確定要刪除「{{name}}」嗎？", "en": "Delete \"{{name}}\"?"}, "agr.deleted": {"zh": "已刪除", "en": "Deleted"}, "agr.col.party": {"zh": "對象", "en": "Party"}, "agr.col.title": {"zh": "協議名稱", "en": "Agreement"}, "agr.col.partner": {"zh": "簽約單位", "en": "Partner"}, "agr.col.stage": {"zh": "階段", "en": "Stage"}, "agr.col.owner": {"zh": "負責人員", "en": "Owner"}, "agr.col.start": {"zh": "開始洽談日", "en": "Start date"}, "agr.col.signed": {"zh": "簽署日", "en": "Signed"}, "agr.col.expire": {"zh": "到期日", "en": "Expires"}, "ls.need_one": {"zh": "請至少保留一個項目", "en": "Keep at least one item"}, "req.cats": {"zh": "分類設定", "en": "Categories"}, "req.cats_hint": {"zh": "可調整需求分類的名稱與順序。已使用中的分類請勿刪除。", "en": "Rename or reorder request categories. Do not delete categories that are in use."}, "req.cat_add": {"zh": "新增分類", "en": "Add category"}, "req.add": {"zh": "新增需求", "en": "New request"}, "req.add_user": {"zh": "提出需求", "en": "Submit a request"}, "req.desc": {"zh": "集中記錄各用戶提出的需求與處理情形。用戶也可自行在網站提出需求，系統會通知負責的承辦人員。", "en": "Keep every request and its handling in one place. Participants can also submit requests on the site, and their coordinators are notified."}, "req.desc_user": {"zh": "有任何需要協助的事項，例如市場拓展、募資或場域測試，都可以在這裡提出，計畫團隊會回覆處理情形。", "en": "Tell us what you need help with, such as market access, fundraising or field testing. The program team will reply here."}, "req.search": {"zh": "搜尋編號、對象、標題或內容", "en": "Search ID, party, title or details"}, "req.all_cats": {"zh": "全部分類", "en": "All categories"}, "req.none": {"zh": "尚無需求紀錄", "en": "No requests yet"}, "req.none_user": {"zh": "您尚未提出需求", "en": "You have not submitted any requests"}, "req.handle": {"zh": "處理", "en": "Handle"}, "req.view": {"zh": "查看", "en": "View"}, "req.no_cat": {"zh": "未分類", "en": "Uncategorized"}, "req.title_ph": {"zh": "簡述需求，例如：希望媒合歐洲通路夥伴", "en": "Summarize the request, e.g. looking for distribution partners in Europe"}, "req.detail": {"zh": "詳細說明", "en": "Details"}, "req.detail_ph": {"zh": "背景、期望的協助方式與時程", "en": "Background, the help you need and timing"}, "req.reply": {"zh": "回覆", "en": "Reply"}, "req.reply_ph": {"zh": "用戶可看到此回覆", "en": "Visible to the participant"}, "req.no_reply": {"zh": "尚未回覆", "en": "No reply yet"}, "req.log": {"zh": "處理紀錄", "en": "Activity"}, "req.comment": {"zh": "新增留言", "en": "Add a comment"}, "req.comment_ph": {"zh": "留言會顯示在處理紀錄中", "en": "Shown in the activity log"}, "req.submit": {"zh": "送出", "en": "Submit"}, "req.need_party": {"zh": "請選擇用戶", "en": "Select a participant"}, "req.sent": {"zh": "已送出，計畫團隊會儘快回覆。", "en": "Submitted. The program team will reply soon."}, "req.del_confirm": {"zh": "確定要刪除「{{name}}」嗎？", "en": "Delete \"{{name}}\"?"}, "req.col.id": {"zh": "編號", "en": "ID"}, "req.col.party": {"zh": "用戶", "en": "Participant"}, "req.col.cat": {"zh": "分類", "en": "Category"}, "req.col.title": {"zh": "標題", "en": "Title"}, "req.col.status": {"zh": "狀態", "en": "Status"}, "req.col.created": {"zh": "提出時間", "en": "Submitted"}, "req.col.reply": {"zh": "回覆", "en": "Reply"}, "req.st.OPEN": {"zh": "待處理", "en": "Open"}, "req.st.IN_PROGRESS": {"zh": "處理中", "en": "In progress"}, "req.st.DONE": {"zh": "已完成", "en": "Done"}, "req.st.CLOSED": {"zh": "已結案", "en": "Closed"}, "agr.title": {"zh": "名稱", "en": "Title"}, "agr.company": {"zh": "單位名稱", "en": "Organization name"}, "req.title": {"zh": "標題", "en": "Title"}, "req.startup": {"zh": "用戶", "en": "Participant"}, "agr.col.updated": {"zh": "更新時間", "en": "Updated"}, "agr.col.actions": {"zh": "操作", "en": "Actions"}, "agr.saved": {"zh": "已儲存", "en": "Saved"}, "agr.desc_user": {"zh": "請在這裡登記您預計簽署的合作備忘錄（MOU），每份協議新增一筆。送出後承辦人員會協助確認簽約安排，並在此更新進度。", "en": "Register each memorandum of understanding (MOU) you plan to sign here, one entry per agreement. After you submit, the program team will confirm the signing arrangements and update the progress here."}, "agr.none_user": {"zh": "您尚未登記合作協議，請按「新增合作協議」填寫。", "en": "You have not registered any agreements yet. Click New agreement to add one."}, "agr.new_user_hint": {"zh": "請填寫簽約單位的完整法定名稱與聯絡資訊。送出後，在承辦人員開始處理前都可以再修改。", "en": "Enter the partner's full legal name and contact details. You can edit the entry until the program team starts processing it."}, "agr.locked_user": {"zh": "此協議已由承辦人員處理中，如需修改內容請聯絡承辦人員。", "en": "The program team is already processing this agreement. Please contact them if anything needs to change."}, "agr.btn.edit": {"zh": "編輯", "en": "Edit"}, "agr.btn.save": {"zh": "儲存", "en": "Save"}, "agr.btn.cancel": {"zh": "取消", "en": "Cancel"}, "agr.btn.close": {"zh": "關閉", "en": "Close"}, "agr.submit_user": {"zh": "送出", "en": "Submit"}, "agr.sent_user": {"zh": "已送出，承辦人員會協助確認簽約安排。", "en": "Submitted. The program team will confirm the signing arrangements."}, "agr.view": {"zh": "查看", "en": "View"}, "agr.view_title": {"zh": "合作協議內容", "en": "Agreement details"}, "agr.col.sign": {"zh": "簽署安排", "en": "Signing"}, "agr.partner_hint": {"zh": "請填寫完整法定名稱", "en": "Use the full legal name"}, "agr.partner_contact": {"zh": "簽約單位聯絡人", "en": "Partner contact person"}, "agr.partner_email": {"zh": "簽約單位聯絡信箱", "en": "Partner contact email"}, "agr.domain": {"zh": "合作領域", "en": "Field"}, "agr.domain_ph": {"zh": "例如：低軌衛星通訊、無人載具", "en": "e.g. LEO satellite communications, drones"}, "agr.scope": {"zh": "合作目的與範圍", "en": "Purpose and scope"}, "agr.scope_ph": {"zh": "說明雙方合作的目的、內容與預期成果", "en": "Describe the purpose, content and expected results of the cooperation"}, "agr.requirements": {"zh": "其他需求或補充資訊", "en": "Additional information or requirements"}, "agr.requirements_ph": {"zh": "例如：簽署代表、出席人數或文件格式需求", "en": "e.g. signatories, number of attendees or document format"}, "agr.doc_ph": {"zh": "https://", "en": "https://"}, "agr.doc_hint": {"zh": "請提供協議文件的雲端連結，並開放計畫團隊檢視。", "en": "Share a cloud link to the agreement document that the program team can open."}, "agr.startup_contact": {"zh": "聯絡人", "en": "Contact person"}, "agr.startup_contact_hint": {"zh": "負責協調此份協議簽署事宜的人員", "en": "The person coordinating this agreement"}, "agr.sec.party": {"zh": "協議對象", "en": "Party"}, "agr.sec.partner": {"zh": "簽約單位", "en": "Partner"}, "agr.sec.content": {"zh": "協議內容", "en": "Agreement content"}, "agr.sec.progress": {"zh": "進度與簽署安排", "en": "Progress and signing"}, "agr.sign_plan": {"zh": "簽署安排", "en": "Signing arrangement"}, "agr.plan.EVENT": {"zh": "於簽約儀式簽署", "en": "At the signing ceremony"}, "agr.plan.OTHER": {"zh": "另行安排簽署", "en": "Signed at another time"}, "agr.plan.TBD": {"zh": "待確認", "en": "To be confirmed"}, "agr.plan.none": {"zh": "未安排", "en": "Not scheduled"}, "agr.plan_on": {"zh": "預計 {{d}}", "en": "Planned {{d}}"}, "agr.plan_date": {"zh": "預計簽署日", "en": "Planned signing date"}, "agr.signatory": {"zh": "簽署代表", "en": "Signatories"}, "agr.signatory_ph": {"zh": "例如：雙方簽署代表姓名與職稱", "en": "e.g. names and titles of the signatories"}, "agr.note_hint": {"zh": "用戶看不到此欄位與歷程", "en": "Not visible to the party, and neither is the history"}, "agr.need_partner": {"zh": "請填寫簽約單位", "en": "Please enter the partner"}, "agr.bad_email": {"zh": "聯絡信箱格式不正確", "en": "The contact email is not valid"}, "agr.partner": {"zh": "簽約單位", "en": "Partner"}};
   function t(key, vars) {
     var d = S.dict[key] || AGR_FALLBACK[key];
     var s = d ? (d[S.lang] || d.en || d.zh || key) : key;
@@ -921,7 +922,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
     { id: 'schedule', ico: 'calendar', roles: ['PIC', 'STARTUP'] },
     { id: 'meetings', ico: 'chat', roles: ['PIC', 'STARTUP'] },
     { id: 'matching', ico: 'nodes', roles: ['PIC'] },
-    { id: 'agreements', ico: 'agreement', roles: ['PIC'] },
+    { id: 'agreements', ico: 'agreement', roles: ['PIC', 'STARTUP'] },
     { id: 'requests', ico: 'inbox', roles: ['PIC', 'STARTUP'] },
     { id: 'templates', ico: 'mail', roles: ['PIC'] },
     { id: 'review', ico: 'star', roles: ['REVIEWER'] },
@@ -4314,15 +4315,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
 
   /* ----- 合作協議（MOU）追蹤 ----- */
   S.agrFilter = { q: '', stage: '', owner: '', mine: false, soon: false };
+  function agrIsPic() { return S.me && S.me.Role === 'PIC'; }
+  function agrPlanLbl(k) { return k ? t('agr.plan.' + k) : ''; }
   function viewAgreements(main) {
+    var pic = agrIsPic();
     main.innerHTML = '<div class="page-head"><h1>' + esc(t('nav.agreements')) + '</h1><div class="actions">' +
-      '<button class="btn btn-secondary btn-sm" data-act="agr-stages">' + esc(t('agr.stages')) + '</button>' +
-      '<button class="btn btn-secondary btn-sm" data-act="agr-export">' + esc(t('agr.export')) + '</button>' +
+      (pic ? '<button class="btn btn-secondary btn-sm" data-act="agr-stages">' + esc(t('agr.stages')) + '</button>' +
+        '<button class="btn btn-secondary btn-sm" data-act="agr-export">' + esc(t('agr.export')) + '</button>' : '') +
       '<button class="btn" data-act="agr-new">+ ' + esc(t('agr.add')) + '</button></div></div>' +
-      '<p class="hint" style="margin-top:0">' + esc(t('agr.desc')) + '</p>' +
-      '<div id="agr-pipe" class="pipe"></div><div class="toolbar" id="agr-toolbar"></div>' +
+      '<p class="hint" style="margin-top:0">' + esc(t(pic ? 'agr.desc' : 'agr.desc_user')) + '</p>' +
+      (pic ? '<div id="agr-pipe" class="pipe"></div><div class="toolbar" id="agr-toolbar"></div>' : '') +
       '<div id="agr-table"><div class="empty"><div class="spinner" style="margin:0 auto"></div></div></div>';
-    swr('agr.list', {}, function (d) { S.agr = d; drawAgrToolbar(); drawAgr(); },
+    swr('agr.list', {}, function (d) { S.agr = d; if (pic) drawAgrToolbar(); drawAgr(); },
       function (e) { $('#agr-table').innerHTML = '<div class="card empty">' + esc(errMsg(e)) + '</div>'; });
   }
   function agrSoon(x) { var n = daysTo(x.ExpireDate); return n !== null && n <= 60; }
@@ -4342,12 +4346,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
   }
   function agrShown() {
     var d = S.agr, f = S.agrFilter, q = f.q.trim().toLowerCase();
+    if (!agrIsPic()) return d.items;
     return d.items.filter(function (x) {
       if (f.stage && x.Stage !== f.stage) return false;
       if (f.owner && x.OwnerAccountID !== f.owner) return false;
       if (f.mine && x.OwnerAccountID !== S.me.AccountID) return false;
       if (f.soon && !agrSoon(x)) return false;
-      if (q && [x.StartupName, x.CompanyText, x.Title, x.Partner, x.Note].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      if (q && [x.AgreementID, x.StartupName, x.CompanyText, x.StartupContact, x.Title, x.Domain, x.Partner, x.PartnerContact, x.PartnerEmail, x.Scope, x.Signatory, x.Note]
+        .join(' ').toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
   }
@@ -4362,64 +4368,120 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
     var cls = st.done ? 'ok' : last ? '' : 'blue';
     return '<span class="badge ' + cls + '">' + esc(lbl(stages, k)) + '</span>';
   }
-  function drawAgr() {
-    var d = S.agr, f = S.agrFilter, rows = agrShown();
-    var counts = {}; d.items.forEach(function (x) { counts[x.Stage] = (counts[x.Stage] || 0) + 1; });
-    var soon = d.items.filter(agrSoon).length;
-    $('#agr-pipe').innerHTML = d.stages.map(function (s) {
-      return '<button type="button" class="pipe-step' + (f.stage === s.k ? ' active' : '') + (s.done ? ' done' : '') + '" data-act="agr-pick-stage" data-k="' + esc(s.k) + '">' +
-        '<span class="pipe-n">' + (counts[s.k] || 0) + '</span><span class="pipe-l">' + esc(lbl(d.stages, s.k)) + '</span></button>';
-    }).join('') + (soon ? '<button type="button" class="pipe-step warn' + (f.soon ? ' active' : '') + '" data-act="agr-pick-soon"><span class="pipe-n">' + soon + '</span><span class="pipe-l">' + esc(t('agr.soon')) + '</span></button>' : '');
-    $('#agr-count').textContent = t('agr.count', { n: rows.length, m: d.items.length });
-    if (!d.items.length) { $('#agr-table').innerHTML = '<div class="card empty">' + esc(t('agr.none')) + '</div>'; return; }
-    $('#agr-table').innerHTML = '<div class="card"><div class="table-wrap"><table class="tbl"><thead><tr>' +
-      ['agr.col.party', 'agr.col.title', 'agr.col.partner', 'agr.col.stage', 'agr.col.owner', 'agr.col.signed', 'agr.col.expire', 'agr.col.updated', 'agr.col.actions']
-        .map(function (k) { return '<th>' + esc(t(k)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      (rows.length ? rows.map(function (x) {
-        return '<tr><td><strong>' + esc(x.StartupName || x.CompanyText) + '</strong>' + (x.StartupID ? '' : '<div class="small muted">' + esc(t('agr.external')) + '</div>') + '</td>' +
-          '<td class="cell-wide" title="' + esc(x.Title) + '">' + esc(x.Title) + (x.DocUrl ? ' <a href="' + esc(x.DocUrl) + '" target="_blank" rel="noopener noreferrer" class="small">' + esc(t('agr.doc')) + '</a>' : '') + '</td>' +
-          '<td>' + esc(x.Partner) + '</td><td>' + stageBadge(d.stages, x.Stage) + '</td><td>' + esc(picName(d.pics, x.OwnerAccountID)) + '</td>' +
-          '<td>' + esc(d10(x.SignedDate)) + '</td><td>' + expBadge(x.ExpireDate) + '</td><td class="small muted">' + esc(shortTime(x.UpdatedAt)) + '</td>' +
-          '<td><div class="actions"><button class="btn btn-secondary btn-sm" data-act="agr-edit" data-id="' + esc(x.AgreementID) + '">' + esc(t('common.edit')) + '</button>' +
-          '<button class="btn btn-danger btn-sm" data-act="agr-del" data-id="' + esc(x.AgreementID) + '">' + esc(t('common.delete')) + '</button></div></td></tr>';
-      }).join('') : '<tr><td colspan="9" class="empty">' + esc(t('agr.no_match')) + '</td></tr>') + '</tbody></table></div></div>';
+  function agrSignCell(x) {
+    if (x.SignedDate) return esc(d10(x.SignedDate));
+    var p = agrPlanLbl(x.SignPlan), dt = d10(x.PlanDate);
+    if (!p && !dt) return '<span class="muted">' + esc(t('agr.plan.none')) + '</span>';
+    return esc(p) + (dt ? '<div class="small muted">' + esc(t('agr.plan_on', { d: dt })) + '</div>' : '');
   }
+  function agrEditable(x) { return agrIsPic() || !x || !x.AgreementID || x.Stage === ((S.agr.stages[0] || {}).k); }
+  function drawAgr() {
+    var d = S.agr, f = S.agrFilter, rows = agrShown(), pic = agrIsPic();
+    if (pic) {
+      var counts = {}; d.items.forEach(function (x) { counts[x.Stage] = (counts[x.Stage] || 0) + 1; });
+      var soon = d.items.filter(agrSoon).length;
+      $('#agr-pipe').innerHTML = d.stages.map(function (s) {
+        return '<button type="button" class="pipe-step' + (f.stage === s.k ? ' active' : '') + (s.done ? ' done' : '') + '" data-act="agr-pick-stage" data-k="' + esc(s.k) + '">' +
+          '<span class="pipe-n">' + (counts[s.k] || 0) + '</span><span class="pipe-l">' + esc(lbl(d.stages, s.k)) + '</span></button>';
+      }).join('') + (soon ? '<button type="button" class="pipe-step warn' + (f.soon ? ' active' : '') + '" data-act="agr-pick-soon"><span class="pipe-n">' + soon + '</span><span class="pipe-l">' + esc(t('agr.soon')) + '</span></button>' : '');
+      $('#agr-count').textContent = t('agr.count', { n: rows.length, m: d.items.length });
+    }
+    if (!d.items.length) { $('#agr-table').innerHTML = '<div class="card empty">' + esc(t(pic ? 'agr.none' : 'agr.none_user')) + '</div>'; return; }
+    var cols = pic ? ['agr.col.party', 'agr.col.partner', 'agr.col.title', 'agr.col.stage', 'agr.col.sign', 'agr.col.owner', 'agr.col.expire', 'agr.col.updated', 'agr.col.actions']
+      : ['agr.col.partner', 'agr.col.title', 'agr.col.stage', 'agr.col.sign', 'agr.col.updated', 'agr.col.actions'];
+    $('#agr-table').innerHTML = '<div class="card"><div class="table-wrap"><table class="tbl"><thead><tr>' +
+      cols.map(function (k) { return '<th>' + esc(t(k)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      (rows.length ? rows.map(function (x) {
+        var party = pic ? '<td><strong>' + esc(x.StartupName || x.CompanyText) + '</strong>' + (x.StartupID ? '' : '<div class="small muted">' + esc(t('agr.external')) + '</div>') +
+          (x.StartupContact ? '<div class="small muted">' + esc(x.StartupContact) + '</div>' : '') + '</td>' : '';
+        var partner = '<td><strong>' + esc(x.Partner) + '</strong>' + (x.PartnerContact ? '<div class="small muted">' + esc(x.PartnerContact) + '</div>' : '') + '</td>';
+        var title = '<td class="cell-wide" title="' + esc(x.Scope || x.Title) + '">' + esc(x.Title) + (x.Domain ? '<div class="small muted">' + esc(x.Domain) + '</div>' : '') +
+          (x.DocUrl ? ' <a href="' + esc(x.DocUrl) + '" target="_blank" rel="noopener noreferrer" class="small">' + esc(t('agr.doc')) + '</a>' : '') + '</td>';
+        var act = pic ? '<div class="actions"><button class="btn btn-secondary btn-sm" data-act="agr-edit" data-id="' + esc(x.AgreementID) + '">' + esc(t('common.edit')) + '</button>' +
+            '<button class="btn btn-danger btn-sm" data-act="agr-del" data-id="' + esc(x.AgreementID) + '">' + esc(t('common.delete')) + '</button></div>'
+          : '<button class="btn btn-secondary btn-sm" data-act="agr-edit" data-id="' + esc(x.AgreementID) + '">' + esc(t(agrEditable(x) ? 'agr.btn.edit' : 'agr.view')) + '</button>';
+        return '<tr>' + party + partner + title + '<td>' + stageBadge(d.stages, x.Stage) + '</td><td>' + agrSignCell(x) + '</td>' +
+          (pic ? '<td>' + esc(picName(d.pics, x.OwnerAccountID)) + '</td><td>' + expBadge(x.ExpireDate) + '</td>' : '') +
+          '<td class="small muted">' + esc(shortTime(x.UpdatedAt)) + '</td><td>' + act + '</td></tr>';
+      }).join('') : '<tr><td colspan="' + cols.length + '" class="empty">' + esc(t('agr.no_match')) + '</td></tr>') + '</tbody></table></div></div>';
+  }
+  function agrSec(k) { return '<div class="form-sec wide">' + esc(t(k)) + '</div>'; }
+  function agrIn(name, label, x, opt) {
+    opt = opt || {};
+    var v = x[name] || '', req = opt.req ? '<span class="req">*</span>' : '', dis = opt.ro ? ' disabled' : '';
+    var ctl = opt.area ? '<textarea name="' + name + '" rows="' + (opt.rows || 3) + '" maxlength="' + (opt.max || 3000) + '"' + dis + (opt.ph ? ' placeholder="' + esc(t(opt.ph)) + '"' : '') + '>' + esc(v) + '</textarea>'
+      : '<input type="' + (opt.type || 'text') + '" name="' + name + '" maxlength="' + (opt.max || 200) + '" value="' + esc(opt.type === 'date' ? d10(v) : v) + '"' + dis + (opt.ph ? ' placeholder="' + esc(t(opt.ph)) + '"' : '') + '>';
+    return '<div class="field' + (opt.wide ? ' wide' : '') + '"><label>' + esc(t(label)) + req + '</label>' + ctl + (opt.hint ? '<div class="hint">' + esc(t(opt.hint)) + '</div>' : '') + '</div>';
+  }
+  function agrRo(label, html) { return '<div class="field"><label>' + esc(t(label)) + '</label><div class="ro">' + html + '</div></div>'; }
   function openAgrModal(x) {
-    var d = S.agr, isNew = !x; x = x || { Stage: (d.stages[0] || {}).k, OwnerAccountID: S.me.AccountID, StartDate: todayStr() };
-    var ext = !x.StartupID && !isNew;
-    var hist = (x.History || []).slice().reverse().map(function (h) {
-      return '<li><span class="small muted">' + esc(shortTime(h.at)) + '　' + esc(picName(d.pics, h.by)) + '</span><br>' +
-        (h.from ? esc(lbl(d.stages, h.from)) + ' → ' : '') + '<strong>' + esc(lbl(d.stages, h.to)) + '</strong>' + (h.note ? '　' + esc(h.note) : '') + '</li>';
-    }).join('');
-    var body = '<form id="agr-form" data-form="agr" autocomplete="off"><input type="hidden" name="AgreementID" value="' + esc(x.AgreementID || '') + '"><div class="grid-2">' +
-      '<div class="field"><label>' + esc(t('agr.col.party')) + '<span class="req">*</span></label><select name="StartupID" id="agr-sid">' +
-        optList(d.startups, ext ? '' : x.StartupID, t('agr.pick_party')) + '<option value="__ext"' + (ext ? ' selected' : '') + '>' + esc(t('agr.party_other')) + '</option></select></div>' +
-      '<div class="field" id="agr-ext"' + (ext ? '' : ' hidden') + '><label>' + esc(t('agr.party_name')) + '<span class="req">*</span></label><input type="text" name="CompanyText" maxlength="200" value="' + esc(x.CompanyText || '') + '"></div>' +
-      '<div class="field wide"><label>' + esc(t('agr.col.title')) + '<span class="req">*</span></label><input type="text" name="Title" maxlength="200" value="' + esc(x.Title || '') + '" placeholder="' + esc(t('agr.title_ph')) + '"></div>' +
-      '<div class="field"><label>' + esc(t('agr.col.partner')) + '</label><input type="text" name="Partner" maxlength="200" value="' + esc(x.Partner || '') + '" placeholder="' + esc(t('agr.partner_ph')) + '"></div>' +
-      '<div class="field"><label>' + esc(t('agr.col.owner')) + '</label><select name="OwnerAccountID">' + optList(d.pics, x.OwnerAccountID, t('agr.no_owner')) + '</select></div>' +
-      '<div class="field"><label>' + esc(t('agr.col.stage')) + '</label><select name="Stage">' + optList(d.stages, x.Stage) + '</select></div>' +
-      '<div class="field"><label>' + esc(t('agr.stage_note')) + '</label><input type="text" name="StageNote" maxlength="300" placeholder="' + esc(t('agr.stage_note_ph')) + '"></div>' +
-      '<div class="field"><label>' + esc(t('agr.col.start')) + '</label><input type="date" name="StartDate" value="' + esc(d10(x.StartDate)) + '"></div>' +
-      '<div class="field"><label>' + esc(t('agr.col.signed')) + '</label><input type="date" name="SignedDate" value="' + esc(d10(x.SignedDate)) + '"></div>' +
-      '<div class="field"><label>' + esc(t('agr.col.expire')) + '</label><input type="date" name="ExpireDate" value="' + esc(d10(x.ExpireDate)) + '"></div>' +
-      '<div class="field"><label>' + esc(t('agr.doc_url')) + '</label><input type="url" name="DocUrl" maxlength="500" value="' + esc(x.DocUrl || '') + '" placeholder="https://"></div>' +
-      '<div class="field wide"><label>' + esc(t('agr.note')) + '</label><textarea name="Note" rows="3" maxlength="3000">' + esc(x.Note || '') + '</textarea></div>' +
-      '</div>' + (hist ? '<div class="field"><label>' + esc(t('agr.history')) + '</label><ul class="hist">' + hist + '</ul></div>' : '') +
-      '<div class="form-msg err" id="agr-msg"></div></form>';
-    openModal(isNew ? t('agr.add') : t('agr.edit'), body,
-      '<button class="btn btn-secondary" data-act="modal-close">' + esc(t('common.cancel')) + '</button><button class="btn" data-act="agr-save">' + esc(t('common.save')) + '</button>', 'lg');
-    $('#agr-sid').addEventListener('change', function (e) { $('#agr-ext').hidden = e.target.value !== '__ext'; });
+    var d = S.agr, isNew = !x, pic = agrIsPic();
+    x = x || (pic ? { Stage: (d.stages[0] || {}).k, OwnerAccountID: S.me.AccountID, StartDate: todayStr(), SignPlan: 'TBD' } : {});
+    var ro = !agrEditable(x);
+    var common = agrSec('agr.sec.partner') +
+      agrIn('Partner', 'agr.col.partner', x, { req: true, ro: ro, ph: 'agr.partner_ph', hint: 'agr.partner_hint' }) +
+      agrIn('PartnerContact', 'agr.partner_contact', x, { ro: ro, max: 100 }) +
+      agrIn('PartnerEmail', 'agr.partner_email', x, { ro: ro, type: 'email' }) +
+      agrIn('Domain', 'agr.domain', x, { ro: ro, max: 100, ph: 'agr.domain_ph' }) +
+      agrSec('agr.sec.content') +
+      agrIn('Title', 'agr.col.title', x, { ro: ro, wide: true, ph: 'agr.title_ph' }) +
+      agrIn('Scope', 'agr.scope', x, { ro: ro, wide: true, area: true, rows: 4, ph: 'agr.scope_ph' }) +
+      agrIn('Requirements', 'agr.requirements', x, { ro: ro, wide: true, area: true, ph: 'agr.requirements_ph' }) +
+      agrIn('DocUrl', 'agr.doc_url', x, { ro: ro, wide: true, type: 'url', max: 500, ph: 'agr.doc_ph', hint: 'agr.doc_hint' });
+    var body;
+    if (pic) {
+      var ext = !x.StartupID && !isNew;
+      var hist = (x.History || []).slice().reverse().map(function (h) {
+        return '<li><span class="small muted">' + esc(shortTime(h.at)) + '　' + esc(picName(d.pics, h.by) || (h.by === x.CreatedBy && x.StartupID ? (x.StartupName || '') : '')) + '</span><br>' +
+          (h.from ? esc(lbl(d.stages, h.from)) + ' → ' : '') + '<strong>' + esc(lbl(d.stages, h.to)) + '</strong>' + (h.note ? '　' + esc(h.note) : '') + '</li>';
+      }).join('');
+      body = '<form id="agr-form" data-form="agr" autocomplete="off"><input type="hidden" name="AgreementID" value="' + esc(x.AgreementID || '') + '"><div class="grid-2">' +
+        agrSec('agr.sec.party') +
+        '<div class="field"><label>' + esc(t('agr.col.party')) + '<span class="req">*</span></label><select name="StartupID" id="agr-sid">' +
+          optList(d.startups, ext ? '' : x.StartupID, t('agr.pick_party')) + '<option value="__ext"' + (ext ? ' selected' : '') + '>' + esc(t('agr.party_other')) + '</option></select></div>' +
+        '<div class="field" id="agr-ext"' + (ext ? '' : ' hidden') + '><label>' + esc(t('agr.party_name')) + '<span class="req">*</span></label><input type="text" name="CompanyText" maxlength="200" value="' + esc(x.CompanyText || '') + '"></div>' +
+        agrIn('StartupContact', 'agr.startup_contact', x, { max: 100 }) +
+        common +
+        agrSec('agr.sec.progress') +
+        '<div class="field"><label>' + esc(t('agr.col.stage')) + '</label><select name="Stage">' + optList(d.stages, x.Stage) + '</select></div>' +
+        '<div class="field"><label>' + esc(t('agr.col.owner')) + '</label><select name="OwnerAccountID">' + optList(d.pics, x.OwnerAccountID, t('agr.no_owner')) + '</select></div>' +
+        agrIn('StageNote', 'agr.stage_note', {}, { wide: true, max: 300, ph: 'agr.stage_note_ph' }) +
+        '<div class="field"><label>' + esc(t('agr.sign_plan')) + '</label><select name="SignPlan">' + (d.plans || []).map(function (k) {
+          return '<option value="' + esc(k) + '"' + (x.SignPlan === k ? ' selected' : '') + '>' + esc(agrPlanLbl(k)) + '</option>'; }).join('') + '</select></div>' +
+        agrIn('PlanDate', 'agr.plan_date', x, { type: 'date' }) +
+        agrIn('Signatory', 'agr.signatory', x, { ph: 'agr.signatory_ph' }) +
+        agrIn('SignedDate', 'agr.col.signed', x, { type: 'date' }) +
+        agrIn('StartDate', 'agr.col.start', x, { type: 'date' }) +
+        agrIn('ExpireDate', 'agr.col.expire', x, { type: 'date' }) +
+        agrIn('Note', 'agr.note', x, { wide: true, area: true, hint: 'agr.note_hint' }) +
+        '</div>' + (hist ? '<div class="field"><label>' + esc(t('agr.history')) + '</label><ul class="hist">' + hist + '</ul></div>' : '') +
+        '<div class="form-msg err" id="agr-msg"></div></form>';
+    } else {
+      body = '<form id="agr-form" data-form="agr" autocomplete="off"><input type="hidden" name="AgreementID" value="' + esc(x.AgreementID || '') + '">' +
+        (ro ? '<p class="hint">' + esc(t('agr.locked_user')) + '</p>' : (isNew ? '<p class="hint">' + esc(t('agr.new_user_hint')) + '</p>' : '')) +
+        '<div class="grid-2">' + agrSec('agr.sec.party') + agrIn('StartupContact', 'agr.startup_contact', x, { ro: ro, max: 100, hint: 'agr.startup_contact_hint' }) +
+        (isNew ? '' : agrRo('agr.col.stage', stageBadge(d.stages, x.Stage))) + common +
+        (isNew ? '' : agrSec('agr.sec.progress') + agrRo('agr.sign_plan', agrSignCell(x)) + agrRo('agr.signatory', esc(x.Signatory || '')) +
+          (x.ExpireDate ? agrRo('agr.col.expire', esc(d10(x.ExpireDate))) : '')) +
+        '</div><div class="form-msg err" id="agr-msg"></div></form>';
+    }
+    openModal(isNew ? t('agr.add') : t(ro ? 'agr.view_title' : 'agr.edit'), body,
+      '<button class="btn btn-secondary" data-act="modal-close">' + esc(t(pic ? (ro ? 'common.close' : 'common.cancel') : (ro ? 'agr.btn.close' : 'agr.btn.cancel'))) + '</button>' +
+      (ro ? '' : '<button class="btn" data-act="agr-save">' + esc(t(pic ? 'common.save' : (isNew ? 'agr.submit_user' : 'agr.btn.save'))) + '</button>'), 'lg');
+    if (pic) $('#agr-sid').addEventListener('change', function (e) { $('#agr-ext').hidden = e.target.value !== '__ext'; });
   }
   function saveAgr(btn) {
-    var form = $('#agr-form'), p = formData(form), msg = $('#agr-msg');
-    if (p.StartupID === '__ext') p.StartupID = ''; else p.CompanyText = '';
+    var form = $('#agr-form'), p = formData(form), msg = $('#agr-msg'), pic = agrIsPic();
+    if (pic) { if (p.StartupID === '__ext') p.StartupID = ''; else p.CompanyText = ''; }
     msg.textContent = '';
-    if (!p.StartupID && !String(p.CompanyText || '').trim()) { msg.textContent = t('agr.need_party'); return; }
-    if (!String(p.Title || '').trim()) { msg.textContent = t('agr.need_title'); return; }
+    if (pic && !p.StartupID && !String(p.CompanyText || '').trim()) { msg.textContent = t('agr.need_party'); return; }
+    if (!String(p.Partner || '').trim()) { msg.textContent = t('agr.need_partner'); return; }
+    var em = String(p.PartnerEmail || '').trim();
+    if (em && !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(em)) { msg.textContent = t('agr.bad_email'); return; }
     if (!validUrl(String(p.DocUrl || '').trim())) { msg.textContent = t('agr.bad_url'); return; }
+    var isNew = !p.AgreementID;
     setBusy(btn, true);
-    api('agr.save', p).then(function () { closeModal(); toast(t('agr.saved'), 'ok'); renderView(); })
+    api('agr.save', p).then(function () { closeModal(); toast(t(!pic && isNew ? 'agr.sent_user' : 'agr.saved'), 'ok'); renderView(); })
       .catch(function (e) { setBusy(btn, false); msg.textContent = errMsg(e); });
   }
 
@@ -4732,7 +4794,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
     'agr-save': function (el) { saveAgr(el); },
     'agr-del': function (el) {
       var x = S.agr.items.filter(function (i) { return i.AgreementID === el.dataset.id; })[0]; if (!x) return;
-      confirmModal(t('common.delete'), t('agr.del_confirm', { name: x.Title }), t('common.delete'), true, function (b) {
+      confirmModal(t('common.delete'), t('agr.del_confirm', { name: x.Title || x.Partner }), t('common.delete'), true, function (b) {
         setBusy(b, true);
         api('agr.delete', { AgreementID: x.AgreementID }).then(function () { closeModal(); toast(t('agr.deleted'), 'ok'); renderView(); })
           .catch(function (e) { setBusy(b, false); toast(errMsg(e), 'err'); });
@@ -4741,8 +4803,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 
     'agr-stages': function () { openListEditor('agr'); },
     'agr-export': function () {
       var d = S.agr, rows = agrShown();
-      csvDownload('agreements-' + todayStr() + '.csv', [['ID', t('agr.col.party'), t('agr.col.title'), t('agr.col.partner'), t('agr.col.stage'), t('agr.col.owner'), t('agr.col.start'), t('agr.col.signed'), t('agr.col.expire'), t('agr.doc_url'), t('agr.note'), t('agr.col.updated')]]
-        .concat(rows.map(function (x) { return [x.AgreementID, x.StartupName || x.CompanyText, x.Title, x.Partner, lbl(d.stages, x.Stage), picName(d.pics, x.OwnerAccountID), d10(x.StartDate), d10(x.SignedDate), d10(x.ExpireDate), x.DocUrl, x.Note, x.UpdatedAt]; })));
+      csvDownload('agreements-' + todayStr() + '.csv', [['ID', t('agr.col.party'), t('agr.startup_contact'), t('agr.col.partner'), t('agr.partner_contact'), t('agr.partner_email'), t('agr.domain'), t('agr.col.title'), t('agr.scope'), t('agr.requirements'),
+        t('agr.col.stage'), t('agr.col.owner'), t('agr.sign_plan'), t('agr.plan_date'), t('agr.signatory'), t('agr.col.start'), t('agr.col.signed'), t('agr.col.expire'), t('agr.doc_url'), t('agr.note'), t('agr.col.updated')]]
+        .concat(rows.map(function (x) { return [x.AgreementID, x.StartupName || x.CompanyText, x.StartupContact, x.Partner, x.PartnerContact, x.PartnerEmail, x.Domain, x.Title, x.Scope, x.Requirements,
+          lbl(d.stages, x.Stage), picName(d.pics, x.OwnerAccountID), agrPlanLbl(x.SignPlan), d10(x.PlanDate), x.Signatory, d10(x.StartDate), d10(x.SignedDate), d10(x.ExpireDate), x.DocUrl, x.Note, x.UpdatedAt]; })));
     },
     'agr-pick-stage': function (el) { var f = S.agrFilter; f.stage = f.stage === el.dataset.k ? '' : el.dataset.k; drawAgrToolbar(); drawAgr(); },
     'agr-pick-soon': function () { S.agrFilter.soon = !S.agrFilter.soon; drawAgrToolbar(); drawAgr(); },
